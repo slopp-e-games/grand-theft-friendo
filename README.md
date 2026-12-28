@@ -35,8 +35,8 @@ The build itself is `tools/release/build.sh`, which also runs on any Linux machi
 | `export_presets.cfg`, `.etk/release.d/`, `tools/release/` | How the Windows game is built |
 | `CREDITS.md` | What the game ships that someone else made |
 | `scenes/city.tscn`, `scripts/city/` | The city: city-gen lays it out when the game starts, and this draws it and drives the cars |
-| `scripts/people/` | The people: box figures on the toolkit's skeleton, where they walk and how they move |
-| `config/characters/` | The first four MakeHuman people, not built yet |
+| `scripts/people/` | The people: MakeHuman characters and box figures on the toolkit's skeleton, where they walk and how they move |
+| `config/characters/` | What the MakeHuman people look like |
 | `scripts/traffic_cars.gd` | Loads and paints a car, for the city and the test street |
 | `scenes/car_street.tscn`, `scripts/car_street.gd` | The test street ([picture](docs/street.png)) |
 
@@ -44,11 +44,15 @@ The build itself is `tools/release/build.sh`, which also runs on any Linux machi
 
 It is made fresh each time the game starts, in two to three seconds. `city_seed`, `city_size`, `car_count` and `person_count` on the `City` node change it. With most seeds city-gen runs a few streets past the edge of the ground; 31, 14 and 7 stay on it.
 
-The people are box figures for now. Finished characters go in `assets/models/people/`, and `body_share` on the `Crowd` node says how many of the people get one. Any `.glb` there with a character on the same skeleton (`pelvis`, `thigh_l`, `upperarm_l`, ...) is used.
+12 of the 70 people are MakeHuman characters and the rest are box figures; `body_share` on the `Crowd` node changes that. Any `.glb` in `assets/models/people/` with a character on the same skeleton (`pelvis`, `thigh_l`, `upperarm_l`, ...) is used.
+
+![The four MakeHuman people walking in the city](docs/people.png)
 
 ### Characters
 
-Each file in `config/characters/` describes one person for the toolkit's MakeHuman builder. It needs a machine with Blender, MakeHuman's Blender add-on and its standard assets; the toolkit's `docs/tools/blender/mpfb-human.md` says how to set one up. The finished models are kept in git, because the release build has none of that.
+Each file in `config/characters/` describes one person for the toolkit's MakeHuman builder. Building them takes Blender 5.3.1, MPFB 2.0.18 (MakeHuman's Blender add-on) and MakeHuman's standard assets; the toolkit's `docs/tools/blender/mpfb-human.md` says how to set those up. The finished models are kept in git, because the release build has none of that.
+
+The files use `under_clothes` and `pixels`, which the builder has on the toolkit's branch `upstream/human-under-clothes` and not yet in the version this game is pinned to.
 
 ```bash
 bash addons/edub_toolkit/sh/blender.sh addons/edub_toolkit/blender/mh_human.py assets/models/people config/characters/*.json
@@ -56,4 +60,4 @@ bash addons/edub_toolkit/sh/blender.sh addons/edub_toolkit/blender/mh_human.py a
 
 ## Not here yet
 
-Someone to play as, MakeHuman people, building interiors, and a city that grows as you travel. Cars and people pass through each other now and then at tight corners.
+Someone to play as, building interiors, and a city that grows as you travel. Cars and people pass through each other now and then at tight corners.

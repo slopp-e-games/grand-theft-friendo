@@ -13,3 +13,6 @@ __pycache__/
 *.glb.sources
 # People are built on a machine with MakeHuman's assets and kept here finished
 !/assets/models/people/*.glb
+# Godot unpacks each model's textures beside it
+/assets/models/people/*.png
+/assets/models/people/*.import

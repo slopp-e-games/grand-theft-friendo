@@ -1,9 +1,9 @@
 {
   "height_m": 1.72,
-  "body": {"gender": 1.0, "age": 0.7, "muscle": 0.35, "weight": 0.85},
-  "skin": {"color": [0.36, 0.22, 0.15], "tris": 2200},
-  "clothes": [{"asset": "male_casualsuit06", "tris": 1500}, {"asset": "shoes04", "tris": 300}],
-  "hair": {"asset": "short04", "color": [0.05, 0.04, 0.04], "tris": 500},
+  "body": {"gender": 1.0, "age": 0.7, "muscle": 0.35, "weight": 0.8},
+  "skin": {"color": [0.16, 0.075, 0.04], "tris": 1000, "under_clothes": false},
+  "clothes": [{"asset": "male_casualsuit05", "tris": 2000, "pixels": 512}, {"asset": "shoes04", "tris": 400, "pixels": 256}],
+  "hair": {"asset": "short04", "color": [0.015, 0.012, 0.012], "tris": 700},
   "eyes": {"iris": "brown"},
   "teeth": {"tris": 400}
 }
