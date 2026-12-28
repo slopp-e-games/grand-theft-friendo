@@ -1,8 +1,8 @@
 # Grand Theft Friendo
 
-![The test street, with generated cars driving on it](docs/street.png)
+![A street in the city, with people on the sidewalk and buildings around it](docs/city.png)
 
-A Godot 4.8 city game. So far it holds one thing: a test street where cars from the toolkit's car generator drive past.
+A Godot 4.8 city game. So far it holds a city to fly around in: streets and buildings laid out by city-gen each time the game starts, cars from the toolkit's car generator driving through it, and people walking the sidewalks. There is no one to play as yet.
 
 ## Run it
 
@@ -37,11 +37,9 @@ The build itself is `tools/release/build.sh`, which also runs on any Linux machi
 | `scenes/city.tscn`, `scripts/city/` | The city: city-gen lays it out when the game starts, and this draws it and drives the cars |
 | `scripts/people/` | The people: box figures on the toolkit's skeleton, where they walk and how they move |
 | `scripts/traffic_cars.gd` | Loads and paints a car, for the city and the test street |
-| `scenes/car_street.tscn`, `scripts/car_street.gd` | The test street |
+| `scenes/car_street.tscn`, `scripts/car_street.gd` | The test street ([picture](docs/street.png)) |
 
 ## The city
-
-![A street in the city, with people on the sidewalk and cars](docs/city.png)
 
 It is made fresh each time the game starts, in two to three seconds. `city_seed`, `city_size`, `car_count` and `person_count` on the `City` node change it. With most seeds city-gen runs a few streets past the edge of the ground; 31, 14 and 7 stay on it.
 
