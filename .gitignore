@@ -1,0 +1,13 @@
+.godot/
+logs/
+build/
+screenshots/
+__pycache__/
+*.tmp
+
+# Linked from lib/ by the toolkit's link-addons.sh
+/addons/
+
+# Built by the editor from built_models.cfg
+*.glb
+*.glb.sources

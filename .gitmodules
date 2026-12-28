@@ -1,0 +1,4 @@
+[submodule "lib/edub-toolkit"]
+	path = lib/edub-toolkit
+	url = https://github.com/slopp-e-games/edub-toolkit.git
+	branch = main

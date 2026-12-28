@@ -1,0 +1,8 @@
+services:
+  blender:
+    image: linuxserver/blender:5.3.1     # pinned; tag == Blender version, for native and Docker runs
+    entrypoint: ["blender"]
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+      - ./tools/blender:/tools:ro
