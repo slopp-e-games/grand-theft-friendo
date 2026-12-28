@@ -1,15 +1,7 @@
 class_name CarStreet
 extends Node3D
 ## Test street for the car-gen traffic cars: one straight road, cars rolling along it and wrapping round at
-## the ends. Owns: which cars drive, their lanes, speeds and paint. Stands in until city-gen's streets are here.
-
-const CAR_DIR := "res://assets/models/cars/"
-const MATERIAL_SET := "res://addons/edub_toolkit/rendering/materials/presets/car/"
-const PRESETS: Array[String] = ["sedan", "hatch", "suv", "coupe", "pickup", "mini", "police_sedan"]
-## Always this paint, so it still reads as a police car.
-const FIXED_PAINT := {"police_sedan": Color(0.93, 0.94, 0.97)}
-const PAINTS: Array[Color] = [Color(0.45, 0.02, 0.02), Color(0.02, 0.12, 0.45), Color(0.85, 0.85, 0.82),
-	Color(0.03, 0.03, 0.035), Color(0.9, 0.55, 0.02), Color(0.05, 0.3, 0.12)]
+## the ends. Owns: which cars drive, their lanes and speeds. For looking at the cars on their own.
 
 @export var car_count := 24
 @export var street_length := 240.0
@@ -22,9 +14,8 @@ var _traffic: Array[Dictionary] = []
 
 
 func _ready() -> void:
-	var scenes := _load_cars()
+	var scenes := TrafficCars.load_scenes()
 	if scenes.is_empty():
-		push_warning("CarStreet: no car is built yet. Open the project in the editor once, with Blender available.")
 		return
 	var random := RandomNumberGenerator.new()
 	random.seed = seed_value
@@ -46,27 +37,11 @@ func _process(delta: float) -> void:
 		car.position.z = wrapf(car.position.z, -street_length / 2.0, street_length / 2.0)
 
 
-func _load_cars() -> Dictionary:
-	var out := {}
-	for preset in PRESETS:
-		var scene := BuiltModel.load_scene(CAR_DIR + preset + ".traffic.glb")
-		if scene != null:
-			out[preset] = scene
-	return out
-
-
 func _add_car(scene: PackedScene, preset: String, lane: int, along: float, speed: float, random: RandomNumberGenerator) -> void:
-	var car: Node3D = scene.instantiate()
-	add_child(car)
+	var added := TrafficCars.add(scene, preset, self, random)
+	var car: Node3D = added["car"]
 	# Right-hand traffic: lane 0 drives toward -Z on the +X side, lane 1 comes back.
 	car.position = Vector3(lane_offset if lane == 0 else -lane_offset, 0.0, along)
 	car.rotation.y = 0.0 if lane == 0 else PI
-	RoleMaterialDispatcher.assign_surface_roles(car, MATERIAL_SET)
-	var paint: Color = FIXED_PAINT.get(preset, PAINTS[random.randi() % PAINTS.size()])
-	for mesh in MeshNodeUtils.find_mesh_instances(car):
-		mesh.set_instance_shader_parameter(&"paint_color", paint)
-	var rig := PartTraitRig.new()
-	car.add_child(rig)
-	rig.speed = speed
+	(added["rig"] as PartTraitRig).speed = speed
 	_traffic.append({"car": car, "speed": speed})
-

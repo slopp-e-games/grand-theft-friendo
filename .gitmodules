@@ -2,3 +2,7 @@
 	path = lib/edub-toolkit
 	url = https://github.com/slopp-e-games/edub-toolkit.git
 	branch = main
+[submodule "lib/city-gen"]
+	path = lib/city-gen
+	url = https://github.com/slopp-e-games/city-gen.git
+	branch = main

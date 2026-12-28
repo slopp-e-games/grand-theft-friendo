@@ -7,13 +7,13 @@ A Godot 4.8 city game. So far it holds one thing: a test street where cars from 
 ## Run it
 
 ```bash
-git submodule update --init lib/edub-toolkit
+git submodule update --init lib/edub-toolkit lib/city-gen
 bash lib/edub-toolkit/addons/edub_toolkit/sh/link-addons.sh
 ```
 
-Then open the project in Godot 4.8. The first time it opens, the editor builds the seven cars from their scripts, which needs Blender 5.3.1 or Docker (`docker-compose.yml` holds the version). Press Play for `scenes/car_street.tscn`.
+Then open the project in Godot 4.8. The first time it opens, the editor builds the seven cars from their scripts, which needs Blender 5.3.1 or Docker (`docker-compose.yml` holds the version). Press Play for the city, `scenes/city.tscn`: hold the right mouse button to look around, W/A/S/D to fly, E and Q for up and down, Shift for faster. `scenes/car_street.tscn` shows the cars on their own.
 
-The toolkit repository is private, so the first command needs an account that can read it.
+The repositories in `lib/` are private, so the first command needs an account that can read them.
 
 ## Make a release
 
@@ -34,8 +34,19 @@ The build itself is `tools/release/build.sh`, which also runs on any Linux machi
 | `tools/blender/car.py` | Hands a car to the toolkit's `tools/car-gen` |
 | `export_presets.cfg`, `.etk/release.d/`, `tools/release/` | How the Windows game is built |
 | `CREDITS.md` | What the game ships that someone else made |
+| `scenes/city.tscn`, `scripts/city/` | The city: city-gen lays it out when the game starts, and this draws it and drives the cars |
+| `scripts/people/` | The people: box figures on the toolkit's skeleton, where they walk and how they move |
+| `scripts/traffic_cars.gd` | Loads and paints a car, for the city and the test street |
 | `scenes/car_street.tscn`, `scripts/car_street.gd` | The test street |
+
+## The city
+
+![A street in the city, with people on the sidewalk and cars](docs/city.png)
+
+It is made fresh each time the game starts, in two to three seconds. `city_seed`, `city_size`, `car_count` and `person_count` on the `City` node change it. With most seeds city-gen runs a few streets past the edge of the ground; 31, 14 and 7 stay on it.
+
+The people are stand-ins. To replace them, put scenes with a character on the same skeleton (`pelvis`, `thigh_l`, `upperarm_l`, ...) in `bodies` on the `Crowd` node.
 
 ## Not here yet
 
-City blocks and buildings (from city-gen) and people.
+Someone to play as, MakeHuman people, building interiors, and a city that grows as you travel. Cars and people pass through each other now and then at tight corners.
