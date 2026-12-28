@@ -20,7 +20,7 @@ The repositories in `lib/` are private, so the first command needs an account th
 1. Raise `config/version` in `project.godot` and push it to `main`. The first release is already set to 0.1.0.
 2. On GitHub, open **Actions**, pick **Release**, and press **Run workflow**.
 
-GitHub builds the cars and the Windows game, starts the game once on a Windows machine, and publishes it as a release named after the version, with a zip to download. It stops before publishing if a car is missing or the game does not start. Turn **Publish** off to only build and test: that leaves nothing to download, because what the run keeps for a day is encrypted.
+GitHub builds the cars and the Windows game, starts the game once on a Windows machine, and publishes it as a release named after the version, with a zip to download. It stops before publishing if a car is missing or the game does not start. Turn **Publish** off to only build and test, which leaves nothing to download.
 
 Needed once, because the repositories in `lib/` are private: a secret named `TOOLKIT_TOKEN` in this repository (**Settings > Secrets and variables > Actions**). It holds a fine-grained personal access token that can only read `slopp-e-games/edub-toolkit` and `slopp-e-games/city-gen` (**Contents: Read-only**). Another private submodule later means adding its repository to that token.
 

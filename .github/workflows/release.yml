@@ -1,10 +1,7 @@
 name: Release
 
 # Started by hand only: Actions > Release > Run workflow. How to: README.md, "Make a release".
-#
-# This repository is public, so anyone can read these logs and download what a run leaves behind, while the
-# repositories in lib/ are private. So the game passes between the jobs encrypted (the token is the password, only
-# this workflow has it), and the build prints its messages but never lines of code. Only a release is open.
+# Only a release leaves something to download: the game passes between the jobs encrypted, with the token as password.
 on:
   workflow_dispatch:
     inputs:
@@ -110,7 +107,7 @@ jobs:
 
       - name: Build the game
         run: |
-          # A Python error in the log would quote private code, so only headings and messages are printed.
+          # Headings and messages only; the full log is thousands of lines.
           result=0
           bash tools/release/build.sh > "$RUNNER_TEMP/build.log" 2>&1 || result=$?
           grep -E '^(===|build\.sh|release|built|linked|Building|not built|blender\.sh)|SCRIPT ERROR|^ERROR|^WARNING|^[A-Za-z.]*(Error|Exception):' "$RUNNER_TEMP/build.log" | sort | uniq -c
@@ -192,4 +189,6 @@ jobs:
         run: |
           gh release create "v$VERSION" *.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Grand Theft Friendo $VERSION" --generate-notes \
-            --notes "For Windows. Unpack the zip and run GrandTheftFriendo.exe. Windows may warn that it does not know the publisher, because the game is not signed."
+            --notes "For Windows. Unpack the zip and run GrandTheftFriendo.exe. Windows may warn that it does not know the publisher, because the game is not signed.
+
+          Hold the right mouse button to look around, W/A/S/D to fly, E and Q for up and down, Shift for faster."
