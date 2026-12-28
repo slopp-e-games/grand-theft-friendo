@@ -1,6 +1,10 @@
 name: Release
 
 # Started by hand only: Actions > Release > Run workflow. How to: README.md, "Make a release".
+#
+# This repository is public, so anyone can read these logs and download what a run leaves behind, while the
+# repositories in lib/ are private. So the game passes between the jobs encrypted (the token is the password, only
+# this workflow has it), and the build prints its messages but never lines of code. Only a release is open.
 on:
   workflow_dispatch:
     inputs:
@@ -105,14 +109,28 @@ jobs:
           git config --global --unset credential.https://github.com.helper
 
       - name: Build the game
-        run: bash tools/release/build.sh
+        run: |
+          # A Python error in the log would quote private code, so only headings and messages are printed.
+          result=0
+          bash tools/release/build.sh > "$RUNNER_TEMP/build.log" 2>&1 || result=$?
+          grep -E '^(===|build\.sh|release|built|linked|Building|not built|blender\.sh)|SCRIPT ERROR|^ERROR|^WARNING|^[A-Za-z.]*(Error|Exception):' "$RUNNER_TEMP/build.log" | sort | uniq -c
+          exit "$result"
+
+      - name: Encrypt the game for the next jobs
+        env:
+          TOOLKIT_TOKEN: ${{ secrets.TOOLKIT_TOKEN }}
+        run: |
+          mkdir sealed
+          for zip in build/*.zip; do
+            openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:TOOLKIT_TOKEN -in "$zip" -out "sealed/$(basename "$zip").enc"
+          done
 
       - uses: actions/upload-artifact@v7
         with:
-          name: windows
-          path: build/*.zip
+          name: windows-encrypted
+          path: sealed/*.enc
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 1
 
   test:
     needs: build
@@ -121,7 +139,16 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: windows
+          name: windows-encrypted
+
+      - name: Decrypt the game
+        shell: bash
+        env:
+          TOOLKIT_TOKEN: ${{ secrets.TOOLKIT_TOKEN }}
+        run: |
+          for file in *.zip.enc; do
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:TOOLKIT_TOKEN -in "$file" -out "${file%.enc}"
+          done
 
       - name: Start the game on Windows
         shell: pwsh
@@ -147,7 +174,16 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: windows
+          name: windows-encrypted
+
+      - name: Decrypt the game
+        shell: bash
+        env:
+          TOOLKIT_TOKEN: ${{ secrets.TOOLKIT_TOKEN }}
+        run: |
+          for file in *.zip.enc; do
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:TOOLKIT_TOKEN -in "$file" -out "${file%.enc}"
+          done
 
       - name: Publish the release
         env:
