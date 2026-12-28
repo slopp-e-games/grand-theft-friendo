@@ -3,8 +3,9 @@ config_version=5
 [application]
 
 config/name="Grand Theft Friendo"
+config/version="0.1.0"
 run/main_scene="res://scenes/car_street.tscn"
-config/features=PackedStringArray("4.7", "Forward Plus")
+config/features=PackedStringArray("4.8", "Forward Plus")
 
 [autoload]
 

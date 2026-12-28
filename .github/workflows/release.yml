@@ -1,0 +1,155 @@
+name: Release
+
+# Started by hand only: Actions > Release > Run workflow. How to: README.md, "Make a release".
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish it as a release (off: only build and test)"
+        type: boolean
+        default: true
+
+concurrency: release
+
+permissions:
+  contents: read
+
+env:
+  GODOT: 4.8-stable
+  GODOT_SHA512: 3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b
+  TEMPLATES_SHA512: 1a9f118018565249d83751c9278940b08c1c00bf5c02951a55741a122cefed497fe7178832ec3818b3887f7adab03b0e4f07b0526080325292d2a08679f7e307
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Read the version, and stop if it is already released
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          version="$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::config/version in project.godot is \"$version\", not like 0.1.0"; exit 1; }
+          if [ "$PUBLISH" = true ] && gh release view "v$version" > /dev/null 2>&1; then
+            echo "::error::v$version is already released. Raise config/version in project.godot, push, and run this again."; exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Find the Godot template from an earlier run
+        id: godot
+        uses: actions/cache@v6
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT }}-windows
+
+      - name: Download Godot and its Windows template
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          base="https://github.com/godotengine/godot-builds/releases/download/$GODOT/Godot_v$GODOT"
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o godot.zip "${base}_linux.x86_64.zip"
+          curl -fsSL --retry 3 -o templates.tpz "${base}_export_templates.tpz"
+          printf '%s  %s\n' "$GODOT_SHA512" godot.zip "$TEMPLATES_SHA512" templates.tpz | sha512sum -c
+          mkdir -p ~/godot
+          unzip -q godot.zip -d ~/godot
+          unzip -q -j templates.tpz templates/version.txt templates/windows_release_x86_64.exe templates/windows_debug_x86_64.exe -d ~/godot
+          rm godot.zip templates.tpz
+
+      - name: Install Godot
+        run: |
+          folder="$HOME/.local/share/godot/export_templates/$(cat ~/godot/version.txt)"
+          mkdir -p "$folder"
+          cp ~/godot/version.txt ~/godot/windows_*.exe "$folder/"
+          sudo install -m755 "$HOME/godot/Godot_v${GODOT}_linux.x86_64" /usr/local/bin/godot
+          godot --version
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install Blender, the version docker-compose.yml pins
+        run: |
+          version="$(sed -n 's#^ *image: *linuxserver/blender:\([0-9.]*\).*#\1#p' docker-compose.yml)"
+          sudo apt-get update -q
+          sudo apt-get install -y -q libx11-6 libxrender1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1
+          python -m pip install -q "bpy==$version"
+          mkdir -p "$RUNNER_TEMP/blender/$version"
+          cp tools/release/blender "$RUNNER_TEMP/blender/$version/"
+          echo "ETK_BLENDER_HOME=$RUNNER_TEMP/blender" >> "$GITHUB_ENV"
+          python -c 'import bpy; print("Blender", bpy.app.version_string)'
+
+      - name: Check that the toolkit token is there
+        env:
+          TOOLKIT_TOKEN: ${{ secrets.TOOLKIT_TOKEN }}
+        run: |
+          [ -n "$TOOLKIT_TOKEN" ] || { echo "::error::There is no TOOLKIT_TOKEN secret, so the private toolkit cannot be read. README.md, \"Make a release\", says how to add it."; exit 1; }
+          echo "pin=$(git rev-parse HEAD:lib/edub-toolkit)" >> "$GITHUB_ENV"
+
+      - name: Get the toolkit at its pinned commit
+        uses: actions/checkout@v7
+        with:
+          repository: slopp-e-games/edub-toolkit
+          ref: ${{ env.pin }}
+          path: lib/edub-toolkit
+          token: ${{ secrets.TOOLKIT_TOKEN }}
+          persist-credentials: false
+
+      - name: Build the game
+        run: bash tools/release/build.sh
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: build/*.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  test:
+    needs: build
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows
+
+      - name: Start the game on Windows
+        shell: pwsh
+        run: |
+          Expand-Archive *.zip -DestinationPath game
+          $run = Start-Process game/GrandTheftFriendo.exe -ArgumentList '--headless','--quit-after','300' -PassThru -RedirectStandardOutput out.txt -RedirectStandardError err.txt
+          if (-not $run.WaitForExit(120000)) { $run.Kill(); throw 'The game did not close by itself' }
+          $log = "$env:APPDATA/Godot/app_userdata/Grand Theft Friendo/logs/godot.log"
+          $said = Get-Content out.txt, err.txt, $log -ErrorAction SilentlyContinue
+          $said
+          if ($run.ExitCode -ne 0) { throw "The game ended with code $($run.ExitCode)" }
+          if (-not ($said -match 'Godot Engine v')) { throw 'The game wrote no log, so nothing shows that it started' }
+          # A car missing from the build is a warning, not a crash.
+          if ($said -match 'ERROR|WARNING') { throw 'The game started with errors or warnings' }
+
+  publish:
+    needs: [build, test]
+    if: inputs.publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          gh release create "v$VERSION" *.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Grand Theft Friendo $VERSION" --generate-notes \
+            --notes "For Windows. Unpack the zip and run GrandTheftFriendo.exe. Windows may warn that it does not know the publisher, because the game is not signed."

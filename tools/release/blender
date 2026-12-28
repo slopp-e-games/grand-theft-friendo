@@ -1,0 +1,11 @@
+#!/usr/bin/env python3
+"""Stands in for the `blender` program where only Blender's Python module is installed (`pip install bpy`).
+
+The toolkit's blender.sh calls it as: blender --background --python-exit-code 1 -t 4 --python <script> -- <words>
+"""
+import runpy
+import sys
+
+import bpy  # noqa: F401  (loads Blender before the script asks for bmesh or mathutils)
+
+runpy.run_path(sys.argv[sys.argv.index("--python") + 1], run_name="__main__")
