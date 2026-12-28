@@ -4,7 +4,7 @@
 # The release workflow (.github/workflows/release.yml) runs this; it works the same on any Linux machine with
 #   godot 4.8 on PATH (or GODOT_CMD) and its Windows export template
 #   Blender 5.3.1 at $ETK_BLENDER_HOME/5.3.1/blender, or Docker
-#   lib/edub-toolkit checked out
+#   the submodules in lib/ checked out
 # The version is config/version in project.godot.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
@@ -17,6 +17,9 @@ version="$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)"
 
 # The toolkit is committed from Windows, so its scripts arrive without the executable bit.
 git -C lib/edub-toolkit config core.fileMode false
+for path in $(git config -f .gitmodules --get-regexp '\.path$' | cut -d' ' -f2); do
+    [ -n "$(ls -A "$path" 2> /dev/null)" ] || { echo "build.sh: $path is empty; run git submodule update --init" >&2; exit 1; }
+done
 chmod +x "$SH"/*.sh
 
 echo "=== addons and cars ==="

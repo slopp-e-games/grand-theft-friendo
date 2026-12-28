@@ -27,6 +27,8 @@ jobs:
       version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Read the version, and stop if it is already released
         id: version
@@ -84,21 +86,23 @@ jobs:
           echo "ETK_BLENDER_HOME=$RUNNER_TEMP/blender" >> "$GITHUB_ENV"
           python -c 'import bpy; print("Blender", bpy.app.version_string)'
 
-      - name: Check that the toolkit token is there
+      - name: Check that the token for the private repositories is there
         env:
           TOOLKIT_TOKEN: ${{ secrets.TOOLKIT_TOKEN }}
         run: |
-          [ -n "$TOOLKIT_TOKEN" ] || { echo "::error::There is no TOOLKIT_TOKEN secret, so the private toolkit cannot be read. README.md, \"Make a release\", says how to add it."; exit 1; }
-          echo "pin=$(git rev-parse HEAD:lib/edub-toolkit)" >> "$GITHUB_ENV"
+          [ -n "$TOOLKIT_TOKEN" ] || { echo "::error::There is no TOOLKIT_TOKEN secret, so the private repositories in lib/ cannot be read. README.md, \"Make a release\", says how to add it."; exit 1; }
 
-      - name: Get the toolkit at its pinned commit
-        uses: actions/checkout@v7
-        with:
-          repository: slopp-e-games/edub-toolkit
-          ref: ${{ env.pin }}
-          path: lib/edub-toolkit
-          token: ${{ secrets.TOOLKIT_TOKEN }}
-          persist-credentials: false
+      - name: Get every submodule at its pinned commit
+        env:
+          TOOLKIT_TOKEN: ${{ secrets.TOOLKIT_TOKEN }}
+        run: |
+          # The helper hands git the token from this step's environment, so it is never written to disk.
+          git config --global credential.https://github.com.helper '!f() { echo username=x-access-token; echo "password=$TOOLKIT_TOKEN"; }; f'
+          for path in $(git config -f .gitmodules --get-regexp '\.path$' | cut -d' ' -f2); do
+            git submodule update --init --depth 1 -- "$path" ||
+              { echo "::error::Could not read $path. TOOLKIT_TOKEN needs Contents: Read-only on its repository (see .gitmodules)."; exit 1; }
+          done
+          git config --global --unset credential.https://github.com.helper
 
       - name: Build the game
         run: bash tools/release/build.sh
