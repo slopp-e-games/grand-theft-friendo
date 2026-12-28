@@ -1,0 +1,9 @@
+{
+  "height_m": 1.78,
+  "body": {"gender": 1.0, "age": 0.5, "muscle": 0.55, "weight": 0.5},
+  "skin": {"color": [0.72, 0.5, 0.38], "tris": 2200},
+  "clothes": [{"asset": "male_casualsuit03", "tris": 1500}, {"asset": "shoes03", "tris": 300}],
+  "hair": {"asset": "short02", "color": [0.14, 0.09, 0.06], "tris": 500},
+  "eyes": {"iris": "brown"},
+  "teeth": {"tris": 400}
+}

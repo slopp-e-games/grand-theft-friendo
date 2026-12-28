@@ -5,6 +5,7 @@ extends Node3D
 
 const TURN_RATE := 6.0
 const SIDE_ROOM := 0.9  ## metres either side of a sidewalk's middle that people use
+const PEOPLE_DIR := "res://assets/models/people/"
 const SURFACE_EASE := 1.2  ## metres a second a person steps up or down a curb
 
 class Person:
@@ -21,8 +22,11 @@ class Person:
 	var facing := 0.0
 	var next: SidewalkMap.Stretch
 
-## Scenes to use as people instead of the box figures: each needs a Skeleton3D with the standard bone names, facing +Z.
+## Scenes to use as people beside the box figures: each needs a Skeleton3D with the standard bone names, facing +Z.
+## Left empty, every model in PEOPLE_DIR is one.
 @export var bodies: Array[PackedScene] = []
+## How many of the people have one of `bodies`, 0 to 1; the rest are box figures.
+@export_range(0.0, 1.0) var body_share := 0.17
 
 var people: Array[Person] = []
 
@@ -41,8 +45,11 @@ func start(city: CityData, claims: StreetClaims, count: int, seed_value: int) ->
 	var walks := _map.stretches.filter(func(stretch: SidewalkMap.Stretch) -> bool: return stretch.crossing < 0 and stretch.line.length > 6.0)
 	if walks.is_empty():
 		return
+	if bodies.is_empty():
+		bodies = _built_people()
+	var with_body := 0 if bodies.is_empty() else roundi(count * body_share)
 	for i in count:
-		_add(walks[_random.randi() % walks.size()])
+		_add(walks[_random.randi() % walks.size()], bodies[i % bodies.size()] if i < with_body else null)
 	_claims.people.resize(people.size())
 
 
@@ -53,9 +60,18 @@ func _physics_process(delta: float) -> void:
 		_claims.people[i] = Vector2.INF if people[i].waiting else Vector2(body.position.x, body.position.z)
 
 
-func _add(stretch: SidewalkMap.Stretch) -> void:
+## The finished characters in the game's files; none until they are built (config/characters/).
+static func _built_people() -> Array[PackedScene]:
+	var out: Array[PackedScene] = []
+	for file in ResourceLoader.list_directory(PEOPLE_DIR):
+		if file.ends_with(".glb"):
+			out.append(load(PEOPLE_DIR + file))
+	return out
+
+
+## `scene`: what they look like; null for a box figure.
+func _add(stretch: SidewalkMap.Stretch, scene: PackedScene) -> void:
 	var person := Person.new()
-	var scene: PackedScene = null if bodies.is_empty() else bodies[_random.randi() % bodies.size()]
 	person.body = BoxPerson.new() if scene == null else scene.instantiate()
 	add_child(person.body)
 	var found := person.body.find_children("*", "Skeleton3D", true, false)

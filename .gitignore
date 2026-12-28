@@ -11,3 +11,5 @@ __pycache__/
 # Built by the editor from built_models.cfg
 *.glb
 *.glb.sources
+# People are built on a machine with MakeHuman's assets and kept here finished
+!/assets/models/people/*.glb

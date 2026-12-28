@@ -1,0 +1,9 @@
+{
+  "height_m": 1.66,
+  "body": {"gender": 0.0, "age": 0.5, "muscle": 0.45, "weight": 0.45},
+  "skin": {"color": [0.8, 0.6, 0.48], "tris": 2200},
+  "clothes": [{"asset": "female_casualsuit01", "tris": 1500}, {"asset": "shoes03", "tris": 300}],
+  "hair": {"asset": "bob02", "color": [0.32, 0.17, 0.08], "tris": 500},
+  "eyes": {"iris": "brown"},
+  "teeth": {"tris": 400}
+}
