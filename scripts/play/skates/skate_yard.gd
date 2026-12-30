@@ -5,8 +5,8 @@ extends Node3D
 ## in it and where. The measures are what `what a level needs` asks for.
 
 const FLOOR := Color(0.23, 0.24, 0.27)
-const CONCRETE := Color(0.5, 0.49, 0.47)
-const DARK := Color(0.33, 0.34, 0.37)
+const CONCRETE := Color(0.62, 0.62, 0.66)
+const DARK := Color(0.4, 0.42, 0.5)
 const PINK := Color(0.95, 0.2, 0.5)
 const CYAN := Color(0.1, 0.8, 0.9)
 const YELLOW := Color(1.0, 0.75, 0.1)
@@ -97,9 +97,10 @@ func solid(size: Vector3, at: Vector3, colour: Color, turned := Vector3.ZERO) ->
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	drawn.mesh = mesh
-	var paint := StandardMaterial3D.new()
-	paint.albedo_color = colour
-	paint.roughness = 0.9
+	var paint := ShaderMaterial.new()
+	paint.shader = preload("skate_yard.gdshader")
+	paint.set_shader_parameter(&"colour", colour)
+	paint.set_shader_parameter(&"lines", colour.lightened(0.35))
 	drawn.material_override = paint
 	body.add_child(drawn)
 	body.position = at
