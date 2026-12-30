@@ -11,7 +11,7 @@ git submodule update --init lib/edub-toolkit lib/city-gen
 bash lib/edub-toolkit/addons/edub_toolkit/sh/link-addons.sh
 ```
 
-Then open the project in Godot 4.8. The first time it opens, the editor builds the seven cars from their scripts, which needs Blender 5.3.1 or Docker (`docker-compose.yml` holds the version). Press Play for the city, `scenes/city.tscn`. `scenes/car_street.tscn` shows the cars on their own.
+Then open the project in Godot 4.8. The first time it opens, the editor builds the cars from their scripts, which takes some minutes and needs Blender 5.3.1 or Docker (`docker-compose.yml` holds the version). Press Play for the city, `scenes/city.tscn`. `scenes/car_street.tscn` shows the cars on their own, at night: fly around with the right mouse button and W A S D.
 
 | Keys | |
 |---|---|
@@ -71,7 +71,8 @@ Needs Linux, `ip`, and root or user namespaces. It starts two copies of the game
 
 | Path | What |
 |---|---|
-| `built_models.cfg` | Which cars there are, and what each is made from |
+| `built_models.cfg` | Which cars are built, and what each is made from |
+| `config/cars/` | The city's own cars, one file each |
 | `tools/blender/car.py` | Hands a car to the toolkit's `tools/car-gen` |
 | `export_presets.cfg`, `.etk/release.d/`, `tools/release/` | How the Windows game is built |
 | `CREDITS.md` | What the game ships that someone else made |
@@ -83,8 +84,9 @@ Needs Linux, `ip`, and root or user namespaces. It starts two copies of the game
 | `tools/together/` | The test and the film of two games meeting |
 | `scripts/people/` | The people: MakeHuman characters and box figures on the toolkit's skeleton, where they walk and how they move |
 | `config/characters/` | What the MakeHuman people look like |
-| `scripts/traffic_cars.gd` | Loads and paints a car, for the city and the test street |
-| `scenes/car_street.tscn`, `scripts/car_street.gd` | The test street ([picture](docs/street.png)) |
+| `scripts/traffic_cars.gd` | Loads, paints and lights a car, and says which are met where |
+| `scenes/car_street.tscn`, `scripts/car_street.gd` | The test street: every car parked, and traffic |
+| `tools/cars/film.gd` | Films the cars there |
 
 ## The city
 
@@ -93,6 +95,31 @@ It is made fresh each time the game starts, in two to three seconds. `city_seed`
 12 of the 70 people are MakeHuman characters and the rest are box figures; `body_share` on the `Crowd` node changes that. Any `.glb` in `assets/models/people/` with a character on the same skeleton (`pelvis`, `thigh_l`, `upperarm_l`, ...) is used.
 
 ![The four MakeHuman people walking in the city](docs/people.png)
+
+### Cars
+
+Ten, made for a city built on top of an older one. How often each is met on which level is in `scripts/traffic_cars.gd`; today's city has one level, so it mixes the old streets and the deck.
+
+| Car | What it is | At home |
+|---|---|---|
+| Barrow | three-wheeled courier | old streets |
+| Relic | saloon kept alive with odd panels | old streets |
+| Crate | delivery van with an advert for a side | old streets, deck |
+| Ox | six-wheeled freight truck | old streets |
+| Douser | fire engine on the Ox's chassis | old streets |
+| Lantern | taxi | everywhere |
+| Bailiff | police wagon | everywhere |
+| Ledger | long saloon for executives, doors that open away from each other | deck, fast road |
+| Skiff | open two-seater | deck, fast road |
+| Shard | wedge with doors that go up | fast road |
+
+A car is one file in `config/cars/` (what can go in it: [car-gen's manual, Hull cars](lib/edub-toolkit/tools/car-gen/docs/manual.md#hull-cars)) and two sections in `built_models.cfg`, the full model and the light one for traffic. A file can `extends` another, as the Douser does.
+
+To drive one, take the full model: `VehicleParts.read(car)` gives its wheels (place, size, which steer, how far they travel), its seats with their door and where you stand after getting out, and its collision shapes. `scripts/car_street.gd` parks them that way.
+
+```bash
+bash addons/edub_toolkit/sh/record.sh tools/cars/film.gd --max-seconds 400 --out screenshots/cars
+```
 
 ### Characters
 
