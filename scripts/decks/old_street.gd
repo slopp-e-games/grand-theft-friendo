@@ -29,6 +29,7 @@ func build() -> void:
 	_alley()
 	_ceiling()
 	_stalls()
+	_pipes()
 	_cables()
 	_tunnel(StreetKit.frame(Vector3(0, 0, DecksPlan.OLD_SOUTH), Vector3(0, 0, -1)), DecksPlan.OLD_WALL)
 	for side: float in [-1.0, 1.0]:
@@ -199,7 +200,7 @@ func _ceiling() -> void:
 ## A column that carries the deck, with a warning band.
 func _column(foot: Vector3, wide: float) -> void:
 	var m := kit.mesher
-	if foot.x < 0.0 and foot.z > DecksPlan.ALLEY.x - 1.5 and foot.z < DecksPlan.ALLEY.y + 1.5:
+	if _is_at_alley(signf(foot.x), foot.z):
 		return
 	m.solid_box(foot - Vector3(wide, 0, wide) / 2.0, foot + Vector3(wide / 2.0, CEILING, wide / 2.0), &"concrete", Color(0.29, 0.275, 0.255, 0.2), Vector2.ZERO, ["y-", "y+"])
 	var rim := wide / 2.0 + 0.02
@@ -214,7 +215,9 @@ func _stalls() -> void:
 	while z < DecksPlan.OLD_SOUTH - 8.0:
 		for side: float in [-1.0, 1.0]:
 			var is_alley := side < 0.0 and absf(z - 4.2) < 5.0
-			if kit.random.randf() < 0.62 and not is_alley:
+			# the pipes along the curb come down to the ground there
+			var is_pipe := DecksPlan.pipes().any(func(line: PackedVector3Array) -> bool: return line[0].y < 1.0 and line[0].x * side > 0.0 and absf(line[0].lerp(line[2], 0.5).z - z) < 7.5)
+			if kit.random.randf() < 0.62 and not is_alley and not is_pipe:
 				var foot := Vector3(side * 6.15, DecksPlan.CURB, z + kit.random.randf_range(-1.0, 1.0))
 				var place := StreetKit.frame(foot, Vector3(side, 0, 0))
 				kit.mesher.at = place
@@ -222,6 +225,57 @@ func _stalls() -> void:
 				stalls.append(place)
 		z += 8.0
 	kit.mesher.at = Transform3D.IDENTITY
+
+
+## Water and steam pipes along the curbs, carried by the deck's columns and by posts, and the two that bring the rain
+## down from the deck. All of them are rails for skates.
+func _pipes() -> void:
+	var m := kit.mesher
+	var thick := DecksPlan.PIPE_THICK
+	var under := Vector3.DOWN * thick
+	var paint := [Color(0.34, 0.13, 0.06, 0.45), Color(0.09, 0.22, 0.2, 0.45)]
+	for line in DecksPlan.pipes() + DecksPlan.climbing_pipes():
+		m.at = Transform3D.IDENTITY
+		var is_climbing := line[-1].y > DecksPlan.DECK
+		var side := signf(line[0].x)
+		var middle := PackedVector3Array(Array(line).map(func(point: Vector3) -> Vector3: return point + under))
+		m.bar(middle, thick, &"metal", paint[1 if is_climbing else 0], 10)
+		for i in line.size() - 1:
+			m.at = Transform3D(Basis.looking_at(middle[i + 1] - middle[i]), (middle[i] + middle[i + 1]) / 2.0)
+			var half := middle[i].distance_to(middle[i + 1]) / 2.0
+			m.solid(Vector3(-thick, -thick, -half), Vector3(thick, thick, half))
+		m.at = Transform3D.IDENTITY
+		# a lit collar at either end: here one gets on
+		for i: int in [0, -1]:
+			var on := middle[i].move_toward(middle[1 if i == 0 else -2], 0.3)
+			m.bar(PackedVector3Array([on, on.move_toward(middle[1 if i == 0 else -2], 0.09)]), thick + 0.02, &"light", Color(DecksPlan.MINT, 0.3), 10)
+		# posts at the ends, or the pipe's own way down into the ground
+		_post(middle[0].move_toward(middle[1], 0.12), thick if is_climbing or line[0].y < 1.0 else 0.05)
+		if is_climbing:
+			for part: float in [0.1, 0.9]:
+				var hold := middle[2].lerp(middle[3], part)
+				m.bar(PackedVector3Array([hold, Vector3(side * DecksPlan.OPENING.end.x, minf(hold.y, DecksPlan.DECK - 0.1), hold.z)]), 0.035, &"metal", StreetKit.STEEL, 5)
+			m.block(middle[-1] + Vector3(0, -0.5, 0), Vector3(0.34, 0.42, 0.34), &"metal", paint[1])
+		else:
+			_post(middle[-1].move_toward(middle[-2], 0.12), 0.05)
+		var z := DecksPlan.OLD_NORTH + 2.0
+		while z < DecksPlan.OLD_SOUTH:
+			for i in middle.size() - 1:
+				var part := inverse_lerp(middle[i].z, middle[i + 1].z, z)
+				var hold := middle[i].lerp(middle[i + 1], part)
+				if part > 0.0 and part < 1.0 and hold.y < CEILING - 0.3 and not _is_at_alley(side, z):
+					m.box(Vector3(hold.x, hold.y - 0.05, z - 0.05), Vector3(side * 5.4, hold.y + 0.05, z + 0.05), &"metal", StreetKit.STEEL)
+			z += 16.0
+
+
+## A post, or a pipe of its own, from the ground up to there.
+func _post(top: Vector3, radius: float) -> void:
+	kit.mesher.bar(PackedVector3Array([Vector3(top.x, 0.0, top.z), top]), radius, &"metal", StreetKit.STEEL, 8)
+
+
+## Whether the alley leaves the street there, so that no column stands in its mouth.
+func _is_at_alley(side: float, z: float) -> bool:
+	return side < 0.0 and z > DecksPlan.ALLEY.x - 1.5 and z < DecksPlan.ALLEY.y + 1.5
 
 
 ## Cables across the street, and lanterns on some of them.

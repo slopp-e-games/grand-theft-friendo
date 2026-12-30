@@ -134,7 +134,7 @@ func _let_people_in(street: OldStreet) -> void:
 	for side: float in [-1.0, 1.0]:
 		var wall := side * (DecksPlan.OLD_WALL - EDGE)
 		_walkers.add_stretch(Vector3(wall - side * 0.6, low, south), Vector3(wall - side * 0.6, low, DecksPlan.CROSS.y + 1.5), int(44 * part), 0.75)
-		_walkers.add_stretch(Vector3(side * 4.75, 0.0, south), Vector3(side * 4.75, 0.0, DecksPlan.CROSS.y + 1.5), int(9 * part), 0.2)
+		_walkers.add_stretch(Vector3(side * 3.55, 0.0, south), Vector3(side * 3.55, 0.0, DecksPlan.CROSS.y + 1.5), int(9 * part), 0.2)
 		_walkers.add_stretch(Vector3(side * (DecksPlan.CROSS_END + 8.0), low, DecksPlan.CROSS.y - 1.3), Vector3(side * 9.0, low, DecksPlan.CROSS.y - 1.3), int(5 * part), 0.6)
 		_walkers.add_stretch(Vector3(side * (DecksPlan.DECK_WALL - 2.4), high, DecksPlan.DECK_SOUTH + 8.0), Vector3(side * (DecksPlan.DECK_WALL - 2.4), high, -50.0), int(20 * part), 1.4)
 		_walkers.add_stretch(Vector3(side * 7.9, high, DecksPlan.DECK_SOUTH + 8.0), Vector3(side * 7.9, high, -58.0), int(5 * part), 0.6)

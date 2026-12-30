@@ -29,7 +29,7 @@ Then open the project in Godot 4.8. The first time it opens, the editor builds t
 | V | fly over the city, and back: right mouse button to look, W A S D, E and Q for up and down |
 | Esc | settings, every key, Network, and Place |
 
-`scenes/skate_yard.tscn` is a yard to try the skates in (F6 in the editor): rails, walls, a deck, and a loop through all of it. In the Decks the edge of the opening, the spiral's walls and the fast road's can be ground on, in the city the handrails along some curbs. What they're after and why: [street skates](docs/street-skates.md).
+`scenes/skate_yard.tscn` is a yard to try the skates in (F6 in the editor): rails, walls, a deck, and a loop through all of it. In the Decks the pipes along the old street's curbs, the edge of the opening, the spiral's walls and the fast road's can be ground on, in the city the handrails along some curbs. What they're after and why: [street skates](docs/street-skates.md).
 
 A gamepad works too; the Esc menu lists its buttons.
 
@@ -134,7 +134,7 @@ bash addons/edub_toolkit/sh/blender.sh addons/edub_toolkit/blender/mh_human.py a
 
 ## The Decks
 
-A block of the city to come, on three levels: an old street with shops and a jam, a city street on a deck 14 m above it, and a fast road 14 m above that. The Coil, a spiral road, joins all three; stairs in the alley go up to the deck, and a stair tower goes on to the fast road. Everything is built from code when the scene starts, in about three seconds. All sizes are in `scripts/decks/decks_plan.gd` and are proposals until a car has driven them.
+A block of the city to come, on three levels: an old street with shops and a jam, a city street on a deck 14 m above it, and a fast road 14 m above that. The Coil, a spiral road, joins all three; stairs in the alley go up to the deck, and a stair tower goes on to the fast road. On skates the quick way up is along the pipes at the old street's curbs, which climb to the edge of the opening on either side. Everything is built from code when the scene starts, in about three seconds. All sizes are in `scripts/decks/decks_plan.gd` and are proposals until a car has driven them.
 
 - **Its cars and its crowd are the same for everybody:** where each one is follows from the clock that a session shares, so nothing is sent. The cars of the jam are solid; the people are not.
 - **Surfaces** are named in one place, `scripts/decks/decks_materials.gd`, for the toolkit's own to go in later.
@@ -142,6 +142,8 @@ A block of the city to come, on three levels: an old street with shops and a jam
 
 ```bash
 godot --headless --fixed-fps 60 --script res://tools/decks/test_walk.gd -- online=false    # walks all seven ways between the levels
+godot --headless --fixed-fps 60 --script res://tools/decks/test_solid.gd -- online=false   # is what is drawn solid, roofs and towers too
+godot --headless --fixed-fps 60 res://tools/decks/test_moves.tscn -- online=false          # up the pipes on skates, off a roof with the wingsuit
 godot --headless --script res://tools/decks/test_places.gd -- online=false                 # from the city to the Decks and back
 bash tools/decks/film.sh                                                                   # films it; needs ffmpeg and a display
 ```

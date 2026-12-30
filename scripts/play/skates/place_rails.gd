@@ -28,7 +28,7 @@ func _line(points: PackedVector3Array) -> void:
 	add_child(RailLine.through(points, 0.0))
 
 
-## The deck's edges and handrails, the spiral's walls and the fast road's.
+## The deck's edges and handrails, the old street's pipes, the spiral's walls and the fast road's.
 func _decks() -> void:
 	var opening := DecksPlan.OPENING
 	var up := Vector3.UP * (DecksPlan.DECK + DecksPlan.CURB + 1.1)
@@ -41,6 +41,8 @@ func _decks() -> void:
 	for ends: Array in [[Vector2(-7.6, hole.end.y), Vector2(hole.position.x, hole.end.y)], [Vector2(7.6, hole.end.y), Vector2(hole.end.x, hole.end.y)],
 			[hole.position, Vector2(hole.position.x, hole.end.y)], [Vector2(hole.end.x, hole.position.y), hole.end], [hole.position, Vector2(hole.end.x, hole.position.y)]]:
 		_line(PackedVector3Array([Vector3(ends[0].x, 0, ends[0].y) + up, Vector3(ends[1].x, 0, ends[1].y) + up]))
+	for pipe in DecksPlan.pipes() + DecksPlan.climbing_pipes():
+		_line(pipe)
 	var coil := DecksPlan.coil_line()
 	var steps := coil.size() - 1
 	_wall(coil, -(DecksPlan.COIL_WIDTH / 2.0 - WALL_IN), func(_point: int) -> bool: return false)

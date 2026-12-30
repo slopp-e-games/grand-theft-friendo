@@ -145,7 +145,7 @@ func _lot(foot: Vector3, toward: Vector3, wide: float, deep: float, high: float)
 			_lobby(shop)
 		along += shop
 	m.at = place
-	m.box(Vector3(-wide / 2.0, StreetKit.SHOP_HIGH - 0.05, -2.0), Vector3(wide / 2.0, StreetKit.SHOP_HIGH + 0.55, 0.3), &"concrete", Color(0.16, 0.165, 0.17, 0.3))
+	m.solid_box(Vector3(-wide / 2.0, StreetKit.SHOP_HIGH - 0.05, -2.0), Vector3(wide / 2.0, StreetKit.SHOP_HIGH + 0.55, 0.3), &"concrete", Color(0.16, 0.165, 0.17, 0.3))
 	m.solid(Vector3(-wide / 2.0, 0, -deep), Vector3(wide / 2.0, StreetKit.SHOP_HIGH, -1.1))
 	if r.randf() < 0.75:
 		kit.sign_board(Vector3(r.randf_range(-0.4, 0.4) * wide, 11.0, 1.6), Vector2(1.9, 7.6), true, 0.9)
@@ -182,7 +182,7 @@ func _gate(place: Transform3D, half: float, high: float, ways: Array) -> void:
 	var tint := Color(0.2, 0.19, 0.185, 0.35)
 	m.solid_box(Vector3(-half, arch, -deep), Vector3(half, high, 0), &"facade", tint, Vector2(0.0, 77.0), ["y-"])
 	m.box(Vector3(-half, arch - 0.02, -deep), Vector3(half, arch, 0), &"concrete", Color(0.12, 0.12, 0.12, 0.2))
-	m.box(Vector3(-half - 0.3, high, -deep), Vector3(half + 0.3, high + 1.0, 0.3), &"concrete", Color(0.14, 0.14, 0.14, 0.2))
+	m.solid_box(Vector3(-half - 0.3, high, -deep), Vector3(half + 0.3, high + 1.0, 0.3), &"concrete", Color(0.14, 0.14, 0.14, 0.2))
 	var from := -half
 	for way: Vector2 in ways + [Vector2(half, half)]:
 		if way.x > from:

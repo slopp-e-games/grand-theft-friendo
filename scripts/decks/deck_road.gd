@@ -34,6 +34,7 @@ func build(mesher: BlockMesher, line: PackedVector3Array) -> void:
 		var drop := Vector3.DOWN * thick
 		mesher.quad(a_left, a_right, b_right, b_left, &"wet", Color(0.085, 0.088, 0.095, 0.66))
 		mesher.solid_quad(a_left, a_right, b_right, b_left)
+		mesher.solid_quad(a_left + drop, a_right + drop, b_right + drop, b_left + drop)
 		mesher.quad(b_left + drop, b_right + drop, a_right + drop, a_left + drop, &"concrete", StreetKit.CONCRETE, Vector2.ZERO, Rect2(0, along, width, length))
 		for right: bool in [false, true]:
 			var from := a_right if right else a_left
@@ -58,6 +59,7 @@ func build(mesher: BlockMesher, line: PackedVector3Array) -> void:
 				mesher.quad(from + high, in_from + high, in_to + high, to + high, &"concrete", StreetKit.CONCRETE)
 			mesher.solid_quad(in_from, in_to, in_to + high, in_from + high)
 			mesher.solid_quad(from, to, to + high, from + high)
+			mesher.solid_quad(from + high, to + high, in_to + high, in_from + high)
 		_mark(mesher, a, b, sides[i], sides[i + 1], along, length)
 		along += length
 

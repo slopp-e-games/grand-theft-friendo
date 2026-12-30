@@ -44,6 +44,19 @@ const ALLEY := Vector2(2.0, 6.4)  ## its walls along Z
 const ALLEY_END := -34.0
 const STAIR_HOLE := Rect2(-33.4, 2.0, 13.0, 4.4)
 
+# The pipes along the old street's curbs, and the two that go on up to the opening's edge: also the way back up on
+# skates. Metres; lengths are along the street, from the middle of the opening.
+const PIPE_X := 4.4  ## far enough from the columns that nobody on skates is caught by them
+const PIPE_THICK := 0.11  ## its radius
+const PIPE_LOW := 0.75  ## the top of it where one can jump on
+const PIPE_HIGH := 3.4
+const PIPE_RISE := 0.5  ## metres up a metre along
+const PIPE_GAP := 5.0
+const PIPE_LONG := 20.0
+const PIPE_NEAR := 23.0  ## where the pipe nearest to the opening's middle ends
+const PIPE_TOP := 15.3  ## just over the rail around the opening
+const PIPE_TOP_X := 5.95
+
 # The fast road.
 const FAST_WIDTH := 23.0
 const FAST_Z := -72.0
@@ -56,6 +69,36 @@ const WARM := Color(1.0, 0.78, 0.55)
 const CYAN := Color(0.25, 0.8, 1.0)
 const MAGENTA := Color(1.0, 0.16, 0.46)
 const MINT := Color(0.32, 1.0, 0.66)
+
+
+## The tops of the pipes along the curbs: from both ends of the street toward the opening, two on each side, the first
+## of them low enough at its start to jump on.
+static func pipes() -> Array[PackedVector3Array]:
+	var out: Array[PackedVector3Array] = []
+	var rise := (PIPE_HIGH - PIPE_LOW) / PIPE_RISE
+	var far := -PIPE_NEAR - PIPE_GAP - PIPE_LONG * 2.0
+	for side: float in [-1.0, 1.0]:
+		for way: float in [-1.0, 1.0]:
+			out.append(_pipe(side, way, [Vector3(PIPE_X, PIPE_LOW, far), Vector3(PIPE_X, PIPE_LOW, far + 3.5),
+					Vector3(PIPE_X, PIPE_HIGH, far + 3.5 + rise), Vector3(PIPE_X, PIPE_HIGH, far + PIPE_LONG)]))
+			out.append(_pipe(side, way, [Vector3(PIPE_X, PIPE_HIGH, -PIPE_NEAR - PIPE_LONG), Vector3(PIPE_X, PIPE_HIGH, -PIPE_NEAR)]))
+	return out
+
+
+## The tops of the two that climb from there to the edge of the opening: southward in the east, northward in the west.
+static func climbing_pipes() -> Array[PackedVector3Array]:
+	var out: Array[PackedVector3Array] = []
+	var start := -PIPE_NEAR + PIPE_GAP
+	var clear := DECK - 0.7  # over the columns' tops it bends out to the edge
+	for side: float in [-1.0, 1.0]:
+		out.append(_pipe(side, side, [Vector3(PIPE_X, PIPE_HIGH, start), Vector3(PIPE_X, PIPE_HIGH, start + 2.0),
+				Vector3(PIPE_X, clear, start + 2.0 + (clear - PIPE_HIGH) / PIPE_RISE), Vector3(PIPE_TOP_X, PIPE_TOP, start + 2.0 + (PIPE_TOP - PIPE_HIGH) / PIPE_RISE)]))
+	return out
+
+
+## A pipe on one side of the street, its points given as metres from the middle of the street, up, and along `way`.
+static func _pipe(side: float, way: float, points: Array[Vector3]) -> PackedVector3Array:
+	return PackedVector3Array(points.map(func(point: Vector3) -> Vector3: return Vector3(side * point.x, point.y, OPENING.get_center().y + way * point.z)))
 
 
 ## The middle of the fast road, from the west to the south, a point every few metres.

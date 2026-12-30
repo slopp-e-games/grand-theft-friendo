@@ -1,10 +1,11 @@
 class_name Towers
 extends RefCounted
 ## The buildings on the deck: tiers with ribs, belts and boxes bolted on, gear on the roof and big signs, and the
-## plain ones of the skyline. Owns: how a tower is put together from its parts.
+## plain ones of the skyline, all solid up to the top: one can fly here. Owns: how a tower is put together from its parts.
 
 const GRID: Array[Vector2] = [Vector2(3.2, 3.5), Vector2(9.6, 3.5), Vector2(2.0, 3.5), Vector2(4.8, 7.0)]  ## of facade.gdshader's kinds
 const STONE: Array[Color] = [Color(0.17, 0.185, 0.21), Color(0.2, 0.195, 0.19), Color(0.13, 0.155, 0.19), Color(0.19, 0.17, 0.165)]
+const CAP := 1.1  ## metres of roof over the topmost windows
 const RED := Color(1.0, 0.07, 0.04, 0.6)
 
 var kit: StreetKit
@@ -39,9 +40,8 @@ func tower(foot: Vector3, size: Vector3, detail: float, signs: float, lift := 0.
 		var low := Vector3(middle.x - wide / 2.0, y, middle.y - deep / 2.0)
 		var top := Vector3(middle.x + wide / 2.0, y + high, middle.y + deep / 2.0)
 		m.box(low, top, &"facade", tint, Vector2(style, r.randi() % 400), ["y+", "y-"])
-		m.box(Vector3(low.x - 0.5, top.y - 0.6, low.z - 0.5), Vector3(top.x + 0.5, top.y + 1.1, top.z + 0.5), &"concrete", dark, Vector2.ZERO, ["y-"] if y > 60.0 else [])
-		if y < 40.0:
-			m.solid(low, top)
+		m.solid(low, top)
+		m.solid_box(Vector3(low.x - 0.5, top.y - 0.6, low.z - 0.5), Vector3(top.x + 0.5, top.y + CAP, top.z + 0.5), &"concrete", dark, Vector2.ZERO, ["y-"] if y > 60.0 else [])
 		if detail > 0.2:
 			_trim(low, top, grid, dark, detail)
 		y += high
@@ -52,7 +52,8 @@ func tower(foot: Vector3, size: Vector3, detail: float, signs: float, lift := 0.
 			deep = next.y
 	for k in r.randi_range(1, 4):
 		var gear := Vector3(r.randf_range(2.5, wide * 0.4), r.randf_range(2.0, 6.0), r.randf_range(2.5, deep * 0.4))
-		m.block(Vector3(middle.x + r.randf_range(-0.3, 0.3) * wide, y, middle.y + r.randf_range(-0.3, 0.3) * deep), gear, &"concrete", dark)
+		var at := Vector3(middle.x + r.randf_range(-0.3, 0.3) * wide, y, middle.y + r.randf_range(-0.3, 0.3) * deep)
+		m.solid_box(at - Vector3(gear.x, 0, gear.z) / 2.0, at + Vector3(gear.x / 2.0, gear.y, gear.z / 2.0), &"concrete", dark)
 	if r.randf() < 0.6:
 		var mast := r.randf_range(9.0, 10.0 + size.y * 0.15)
 		m.block(Vector3(middle.x, y, middle.y), Vector3(0.5, mast, 0.5), &"metal", StreetKit.DARK)
@@ -72,16 +73,16 @@ func _trim(low: Vector3, top: Vector3, grid: Vector2, dark: Color, detail: float
 	for side: float in [low.z, top.z]:
 		var x := low.x
 		while x <= top.x + 0.1:
-			m.box(Vector3(x - 0.3, low.y, side - 0.55), Vector3(x + 0.3, top.y, side + 0.55), &"concrete", dark, Vector2.ZERO, ["y-", "y+"])
+			m.solid_box(Vector3(x - 0.3, low.y, side - 0.55), Vector3(x + 0.3, top.y, side + 0.55), &"concrete", dark, Vector2.ZERO, ["y-", "y+"])
 			x += spacing
 	for side: float in [low.x, top.x]:
 		var z := low.z
 		while z <= top.z + 0.1:
-			m.box(Vector3(side - 0.55, low.y, z - 0.3), Vector3(side + 0.55, top.y, z + 0.3), &"concrete", dark, Vector2.ZERO, ["y-", "y+"])
+			m.solid_box(Vector3(side - 0.55, low.y, z - 0.3), Vector3(side + 0.55, top.y, z + 0.3), &"concrete", dark, Vector2.ZERO, ["y-", "y+"])
 			z += spacing
 	for k in r.randi_range(1, 3):
 		var y := low.y + grid.y * r.randi_range(1, maxi(1, int(high / grid.y) - 1))
-		m.box(Vector3(low.x - 0.65, y - 0.5, low.z - 0.65), Vector3(top.x + 0.65, y + 0.5, top.z + 0.65), &"concrete", dark)
+		m.solid_box(Vector3(low.x - 0.65, y - 0.5, low.z - 0.65), Vector3(top.x + 0.65, y + 0.5, top.z + 0.65), &"concrete", dark)
 	for k in int(detail * (top.x - low.x + top.z - low.z) * minf(high, 70.0) / 320.0):
 		var box := Vector3(r.randf_range(1.0, 3.6), kit.pick([1.2, 1.2, 2.4, 3.1]), r.randf_range(0.8, 1.9))
 		var y := low.y + grid.y * r.randi_range(0, maxi(1, int(minf(high, 70.0) / grid.y) - 2))
@@ -89,11 +90,11 @@ func _trim(low: Vector3, top: Vector3, grid: Vector2, dark: Color, detail: float
 		if r.randf() < 0.5:
 			var x := r.randf_range(low.x + 2.0, top.x - 2.0)
 			var side: float = kit.pick([low.z, top.z])
-			m.box(Vector3(x - box.x / 2.0, y, side - box.z), Vector3(x + box.x / 2.0, y + box.y, side + box.z), &"metal", tint)
+			m.solid_box(Vector3(x - box.x / 2.0, y, side - box.z), Vector3(x + box.x / 2.0, y + box.y, side + box.z), &"metal", tint)
 		else:
 			var z := r.randf_range(low.z + 2.0, top.z - 2.0)
 			var side: float = kit.pick([low.x, top.x])
-			m.box(Vector3(side - box.z, y, z - box.x / 2.0), Vector3(side + box.z, y + box.y, z + box.x / 2.0), &"metal", tint)
+			m.solid_box(Vector3(side - box.z, y, z - box.x / 2.0), Vector3(side + box.z, y + box.y, z + box.x / 2.0), &"metal", tint)
 
 
 ## A sign as big as a few floors on one of the four sides.

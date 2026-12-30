@@ -150,7 +150,10 @@ func _coil() -> void:
 	m.at = Transform3D.IDENTITY
 	var foot := Vector3(DecksPlan.COIL.x, 0, DecksPlan.COIL.y)
 	m.column(foot, 2.6, DecksPlan.FAST + 9.0, &"concrete", Color(0.2, 0.2, 0.2, 0.25), 28)
-	m.solid(foot - Vector3(2.3, 0, 2.3), foot + Vector3(2.3, DecksPlan.FAST + 9.0, 2.3))
+	for k in 4:
+		m.at = Transform3D(Basis(Vector3.UP, k * PI / 4.0), foot)
+		m.solid(Vector3(-2.5, 0, -1.04), Vector3(2.5, DecksPlan.FAST + 9.0, 1.04))
+	m.at = Transform3D.IDENTITY
 	for k in 9:
 		m.column(foot + Vector3.UP * (2.5 + k * 4.0), 2.68, 0.22, &"light", Color(DecksPlan.MINT, 0.3), 28)
 	for k in range(1, 9):
