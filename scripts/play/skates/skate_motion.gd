@@ -79,6 +79,8 @@ var trick: SkateTricks.Trick
 var trick_done := 0.0
 ## Seconds left of a stumble.
 var stumbling := 0.0
+## 1 as a can is used, and gone in half a second: for whoever shows it.
+var boosting := 0.0
 ## Radians a second it turns, for the lean.
 var turning := 0.0
 
@@ -136,6 +138,7 @@ func do_trick(stick: Vector2) -> bool:
 func boost() -> bool:
 	if stumbling > 0.0 or not run.use_can():
 		return false
+	boosting = 1.0
 	speed = minf(speed + BOOST, maxf(run.top() + BOOST_OVER, speed))
 	if on == On.AIR:
 		rising = maxf(rising, 1.5)
@@ -157,6 +160,7 @@ func step(wish: Vector3, delta: float) -> void:
 	_left_ago += delta
 	var was := heading
 	stumbling = maxf(stumbling - delta, 0.0)
+	boosting = maxf(boosting - delta * 2.0, 0.0)
 	match on:
 		On.STREET:
 			_roll(wish, delta)

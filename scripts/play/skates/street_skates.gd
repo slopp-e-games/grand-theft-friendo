@@ -120,9 +120,9 @@ func step(delta: float) -> void:
 		_was_on = motion.on
 
 
-## Opens the view with the speed.
+## Opens the view with the speed, and at once for a boost.
 func rush() -> float:
-	return 0.5 * smoothstep(9.0, SkateRun.MOST, motion.speed)
+	return 0.5 * smoothstep(9.0, SkateRun.MOST, motion.speed) + 0.4 * motion.boosting
 
 
 ## Writes down what others need to see.
