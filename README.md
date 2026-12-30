@@ -18,6 +18,12 @@ Then open the project in Godot 4.8. The first time it opens, the editor builds t
 | W A S D, mouse, Shift, Space, Ctrl | walk, look, run, jump, crouch |
 | F | spray paint the wall in front of you |
 | C | kick what is in front of you |
+| X | fly, and stop flying: look where you want to go, Shift is fast, Space and Ctrl go up and down |
+| Space, again in the air and held | jetpack; with the wingsuit open it drives the wings |
+| R in the air | wingsuit: W dives, S pulls up, A and D bank |
+| T in the air | parachute: A and D turn, S brakes |
+| right mouse button, held | web swing, where there is something above to stick to; Space leaps off |
+| Q, hold to aim | grapple hook to the marked edge; hold Space on the way to be thrown past it |
 | V | fly over the city, and back: right mouse button to look, W A S D, E and Q for up and down |
 | Esc | settings, every key, and Network |
 

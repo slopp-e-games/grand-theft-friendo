@@ -10,10 +10,12 @@ const LAYER := 2
 var _scenes: Array[PackedScene] = []
 var _clips: Array[Dictionary] = []
 var _task := -1
+var _poses := {}
 
 
-## Loads the people and starts on their moves.
-func _init() -> void:
+## Loads the people and starts on their moves, those of `ways` to get about included.
+func _init(ways: Array[TraversalMove] = []) -> void:
+	_poses = Traversal.poses(ways)
 	for file in ResourceLoader.list_directory(PEOPLE_DIR):
 		if file.ends_with(".glb"):
 			_scenes.append(load(PEOPLE_DIR + file))
@@ -51,7 +53,7 @@ func dress(figure: WalkerFigure, number: int) -> void:
 ## On a worker thread: the moves of one look, on a copy that nobody sees.
 func _prepare(look: int) -> void:
 	var model: Node3D = _scenes[look].instantiate()
-	WalkerFigure.prepare(model, _skeleton_of(model))
+	WalkerFigure.prepare(model, _skeleton_of(model), _poses)
 	_clips[look] = model.get_meta(WalkerFigure.PREPARED)["clips"]
 	model.free()
 

@@ -4,6 +4,7 @@ extends Node3D
 ## Owns: the figures, and what a player's character says about itself besides its place.
 
 const NAME_HEIGHT := 2.0
+const FASTEST := 90.0  ## metres a second; a dive with the jets on stays well under it
 const DELAY_MS := 100  ## shown this late, between two updates, so nobody jerks
 
 var kind := NetKind.new(1, NetKind.Rule.OWN)
@@ -16,14 +17,18 @@ var things: NetWorld:
 
 var _looks: Looks
 var _figures: Dictionary[NetBody, WalkerFigure] = {}
+var _moves: Array[TraversalMove]
+var _ways: Dictionary[NetBody, TraversalLook] = {}
+var _state := TraversalState.new()
 
 
-## Characters wear `looks`.
-func _init(looks: Looks) -> void:
+## Characters wear `looks`, and get about by `moves`, which are only shown here.
+func _init(looks: Looks, moves: Array[TraversalMove]) -> void:
 	_looks = looks
+	_moves = moves
 	kind.steers = false
-	kind.extra_bytes = 2
-	kind.max_speed = 40.0
+	kind.extra_bytes = 2 + TraversalState.BYTES
+	kind.max_speed = FASTEST
 
 
 ## Hears of players' characters while it is there.
@@ -39,13 +44,14 @@ func _exit_tree() -> void:
 	EventBus.unsubscribe(NetBodyVanished, _on_vanished)
 
 
-## Writes our own character down for the others: place, facing, speed, and [look, on the ground and how crouched].
-func tell(walker: ThirdPersonWalker, look: int) -> void:
+## Writes our own character down for the others: place, how it is turned, speed, and [look, on the ground and how
+## crouched, how it gets about].
+func tell(walker: ThirdPersonWalker, look: int, way: TraversalState) -> void:
 	var state := things.own(kind).state
 	state.position = walker.global_position
-	state.rotation = Quaternion(Vector3.UP, walker.figure.facing)
+	state.rotation = way.attitude if way.move > 0 else Quaternion(Vector3.UP, walker.figure.facing)
 	state.velocity = walker.velocity
-	state.extra = PackedByteArray([look, (1 if walker.grounded else 0) | (2 if walker.is_crouched() else 0)])
+	state.extra = PackedByteArray([look, (1 if walker.grounded else 0) | (2 if walker.is_crouched() else 0)]) + way.to_bytes(walker.global_position)
 
 
 ## Every other player in sight of the network: their name -> where they are shown.
@@ -63,6 +69,10 @@ func _physics_process(delta: float) -> void:
 		var shown := body.view(things.now(), DELAY_MS)
 		figure.global_position = shown.position
 		var how := shown.extra[1]
+		_state.from_bytes(shown.extra, 2, shown.position)
+		_state.attitude = shown.rotation
+		_state.velocity = shown.velocity
+		_ways[body].show(_state, delta)
 		figure.tick(delta, shown.rotation.get_euler().y, how & 1 != 0, 1.0 if how & 2 != 0 else 0.0, 0.0)
 
 
@@ -86,6 +96,7 @@ func _on_appeared(event: NetBodyAppeared) -> void:
 	label.layers = Looks.LAYER
 	figure.add_child(label)
 	_figures[body] = figure
+	_ways[body] = TraversalLook.new(figure, _moves)
 	set_physics_process(true)
 
 
@@ -99,6 +110,7 @@ func _on_vanished(event: NetBodyVanished) -> void:
 func _remove(body: NetBody) -> void:
 	_figures[body].queue_free()
 	_figures.erase(body)
+	_ways.erase(body)
 	set_physics_process(not _figures.is_empty())
 
 

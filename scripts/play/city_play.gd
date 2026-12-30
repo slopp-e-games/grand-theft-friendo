@@ -10,9 +10,10 @@ extends Node3D
 
 const ONLINE := &"network.online"
 ## Raise the number when what is sent changes: only the same text meets.
-const NETWORK_VERSION := 1
+const NETWORK_VERSION := 2
 const MEET_M := 50.0
 const PART_M := 90.0
+const PART_AFTER_S := 8.0  ## beyond that for so long, so that flying past is one meeting and not one on every pass
 const STEP_M := 1.0  ## walked before the others on the network hear of it
 const SPAWN_M := 45.0  ## from the middle of the city
 
@@ -23,11 +24,12 @@ var paint := SprayPaint.new(world, changes)
 var cans := TrashCans.new(changes)
 var others: OtherPlayers
 var walker := ThirdPersonWalker.new()
+var traversal := Ways.of_getting_about()
 var things: NetWorld
 
 var _args := KeyValueArgs.parse()
 var _keys := PlayInput.new()
-var _looks := Looks.new()
+var _looks := Looks.new(traversal.moves())
 var _look := 0
 var _colour := 0
 var _told_at := Vector3.INF
@@ -51,7 +53,7 @@ func _start() -> void:
 	_bounds = AABB(Vector3(area.position.x, -20.0, area.position.y), Vector3(area.size.x, 200.0, area.size.y)).grow(20.0)
 	_look = int(KeyValueArgs.number(_args, &"look", randi() % _looks.count()))
 	_colour = int(KeyValueArgs.number(_args, &"colour", randi() % SprayPaint.COLOURS.size()))
-	others = OtherPlayers.new(_looks)
+	others = OtherPlayers.new(_looks, traversal.moves())
 	_step_onto_the_street()
 	add_child(paint)
 	add_child(others)
@@ -65,6 +67,7 @@ func _start() -> void:
 	changes.check = _is_possible
 	nearby.meet_m = MEET_M
 	nearby.part_m = PART_M
+	nearby.part_after_s = PART_AFTER_S
 	add_child(world)
 	add_child(cans)
 	cans.build(_city.city, _city.city_seed)
@@ -73,6 +76,7 @@ func _start() -> void:
 	_keys.kick.just_triggered.connect(kick)
 	_keys.change_view.just_triggered.connect(_on_change_view)
 	_keys.enable()
+	traversal.enable()
 	set_physics_process(true)
 	nearby.on = _menu.store.get_value(ONLINE) if not _args.has(&"online") else _args[&"online"] == "true"
 	if _args.get(&"view", "") == "fly":
@@ -89,11 +93,12 @@ func _exit_tree() -> void:
 	EventBus.unsubscribe(NetPlayerLeft, _on_roster_changed)
 	EventBus.unsubscribe(SettingChanged, _on_setting_changed)
 	_keys.disable()
+	traversal.disable()
 
 
 ## Tells the others where we are; those outside our session only after a step.
 func _physics_process(_delta: float) -> void:
-	others.tell(walker, _look)
+	others.tell(walker, _look, traversal.state)
 	if walker.global_position.distance_to(_told_at) >= STEP_M:
 		_told_at = walker.global_position
 		nearby.move_to(_told_at)
@@ -133,6 +138,7 @@ func change_view() -> void:
 func _step_onto_the_street() -> void:
 	walker.disable_mode = CollisionObject3D.DISABLE_MODE_KEEP_ACTIVE
 	_fly.enabled = false
+	walker.mover = traversal
 	add_child(walker)
 	_looks.dress(walker.figure, _look)
 	if _args.has(&"at"):
@@ -202,7 +208,7 @@ func _on_session_changed(event: OpenWorldSessionChanged) -> void:
 	things = NetWorld.new(event.session, [others.kind, cans.loose.kind])
 	add_child(things)
 	others.things = things
-	others.tell(walker, _look)
+	others.tell(walker, _look, traversal.state)
 	cans.loose.things = things
 	nearby.things = things
 	_write_who_is_here()
