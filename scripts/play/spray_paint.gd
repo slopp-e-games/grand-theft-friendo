@@ -4,7 +4,9 @@ extends Node3D
 ## shared world (`WorldChanges`): where, facing which way, what colour. Every machine draws the same mark from that.
 
 const REACH := 2.6  ## metres from the eyes to the wall
+const CHEST := 1.25  ## metres over the ground, for a wall in passing
 const SIZE := 1.3  ## metres across
+const FRESH_M := 4.0  ## a spot with no other stamp this near is a fresh one
 const DEPTH := 0.3  ## how far into and out of the wall it reaches, over trim and window frames
 const MOST := 150  ## stamps in one world; the host takes the oldest off for the next one
 const COLOURS: Array[Color] = [Color(0.95, 0.1, 0.45), Color(0.05, 0.85, 0.9), Color(1.0, 0.75, 0.05),
@@ -43,6 +45,30 @@ func spray(walker: ThirdPersonWalker, colour: int) -> bool:
 	var look := eyes - walker.camera.global_basis.z * REACH
 	var ray := PhysicsRayQueryParameters3D.create(eyes, look, 1, [walker.get_rid()])
 	var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+	return _stamp(hit, colour)
+
+
+## Stamps the nearest wall to either side of somebody who goes past it `heading` that way, without them looking at it.
+## Where it is, or `Vector3.INF` where there is none in reach.
+func spray_passing(walker: ThirdPersonWalker, heading: Vector3, colour: int) -> Vector3:
+	var chest := walker.global_position + Vector3.UP * CHEST
+	var aside := heading.cross(Vector3.UP).normalized()
+	var best := {}
+	for way: Vector3 in [aside, -aside, aside + heading * 0.6, heading * 0.6 - aside, heading]:
+		var ray := PhysicsRayQueryParameters3D.create(chest, chest + way.normalized() * REACH, 1, [walker.get_rid()])
+		var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+		if not hit.is_empty() and (best.is_empty() or chest.distance_to(hit.position) < chest.distance_to(best.position)):
+			best = hit
+	return best.position if _stamp(best, colour) else Vector3.INF
+
+
+## Whether none of `among`, as `stamps` has them, is near that place.
+static func is_fresh(place: Vector3, among: Array) -> bool:
+	return among.all(func(stamp: Array) -> bool: return place.distance_to(stamp[0]) > FRESH_M)
+
+
+## Puts the mark where a ray met a wall. False when it met none.
+func _stamp(hit: Dictionary, colour: int) -> bool:
 	if hit.is_empty() or not hit.collider is StaticBody3D or absf(hit.normal.y) > 0.5:
 		return false
 	var data := NetWriter.new().u8(_KIND).vector3(hit.position).vector3(hit.normal).u8(posmod(colour, COLOURS.size())).bytes()

@@ -1,0 +1,32 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/play/skates/skate_yard_play.gd" id="1_play"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
+sky_top_color = Color(0.16, 0.2, 0.38, 1)
+sky_horizon_color = Color(0.93, 0.62, 0.5, 1)
+ground_bottom_color = Color(0.2, 0.2, 0.25, 1)
+ground_horizon_color = Color(0.93, 0.62, 0.5, 1)
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMaterial")
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 3
+reflected_light_source = 2
+tonemap_mode = 3
+glow_enabled = true
+
+[node name="SkateYard" type="Node3D"]
+script = ExtResource("1_play")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.640184, -0.643859, 0.419058, 0, 0.545491, 0.838116, -0.768221, -0.536549, 0.349215, 30, 60, 25)
+light_color = Color(1, 0.88, 0.76, 1)
+shadow_enabled = true
+directional_shadow_max_distance = 140.0

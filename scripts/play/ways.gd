@@ -7,6 +7,9 @@ extends RefCounted
 ## Every way there is, all of them on. `Traversal.allow` switches one on or off for a player while the game runs.
 static func of_getting_about() -> Traversal:
 	return Traversal.new([
+		# First, so that a jump off the skates is not taken for a fall.
+		StreetSkates.new(),
+		SkateTrickKey.new(),
 		Falling.new(),
 		Landing.new(),
 		Flight.new(),

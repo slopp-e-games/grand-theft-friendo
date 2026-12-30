@@ -24,8 +24,12 @@ Then open the project in Godot 4.8. The first time it opens, the editor builds t
 | T in the air | parachute: A and D turn, S brakes |
 | right mouse button, held | web swing, where there is something above to stick to; Space leaps off |
 | Q, hold to aim | grapple hook to the marked edge; hold Space on the way to be thrown past it |
+| Z | street skates, on and off: W A S D steers, Shift uses a can of paint as a boost, F tags the wall you go past |
+| E in the air on skates | a trick, picked by W A S D: land it for speed, or stumble |
 | V | fly over the city, and back: right mouse button to look, W A S D, E and Q for up and down |
 | Esc | settings, every key, and Network |
+
+`scenes/skate_yard.tscn` is a yard to try the skates in (F6 in the editor): rails, walls, a deck, and a loop through all of it. What they're after and why: [street skates](docs/street-skates.md).
 
 A gamepad works too; the Esc menu lists its buttons.
 
@@ -73,6 +77,9 @@ Needs Linux, `ip`, and root or user namespaces. It starts two copies of the game
 | `CREDITS.md` | What the game ships that someone else made |
 | `scenes/city.tscn`, `scripts/city/` | The city: city-gen lays it out when the game starts, and this draws it and drives the cars |
 | `scripts/play/` | The player: the character, spray paint, trash cans, the other players, and how they are wired (`city_play.gd`) |
+| `scripts/play/skates/` | The street skates: how they move, what there is to grind (`rail_line.gd`), the practice yard |
+| `tests/unit/` | Tests of the skates, run with GUT |
+| `tools/skates/` | A scripted run through the yard, and its film |
 | `tools/together/` | The test and the film of two games meeting |
 | `scripts/people/` | The people: MakeHuman characters and box figures on the toolkit's skeleton, where they walk and how they move |
 | `config/characters/` | What the MakeHuman people look like |

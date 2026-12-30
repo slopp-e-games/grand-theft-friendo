@@ -1,0 +1,55 @@
+{
+	"skate_push": {"flow": true, "mirror_half": true, "keys": [
+		{"t": 0.2, "pelvis": {"side": 0.03, "drop": 0.17, "lean": 20, "turn": -6, "tilt": 3}, "waist": {"turn": 12, "lean": 14}, "head": {"nod": -10, "turn": 0}, "foot_l": {"fwd": 0.12, "side": 0.02, "up": 0, "yaw": 6, "pitch": 0}, "foot_r": {"fwd": -0.08, "side": 0.1, "up": 0.0, "yaw": 28, "pitch": 0}, "l": {"arm": [0.4, -0.75, -0.5], "fore": [0.25, -0.75, -0.2]}, "r": {"arm": [0.25, -0.75, 0.6], "fore": [-0.35, -0.1, 0.9]}},
+		{"t": 0.2, "pelvis": {"side": 0.05, "drop": 0.2, "lean": 23, "turn": 4, "tilt": 5}, "waist": {"turn": -4, "lean": 14}, "foot_l": {"fwd": 0.08, "side": 0.0, "up": 0, "yaw": 2}, "foot_r": {"fwd": -0.34, "side": 0.3, "up": 0.03, "yaw": 34, "pitch": -12}, "l": {"arm": [0.35, -0.8, 0.1], "fore": [0.0, -0.6, 0.6]}, "r": {"arm": [0.4, -0.8, 0.0], "fore": [0.1, -0.7, 0.5]}},
+		{"t": 0.2, "pelvis": {"side": 0.03, "drop": 0.16, "lean": 20, "turn": 8, "tilt": 3}, "waist": {"turn": -14, "lean": 12}, "foot_l": {"fwd": 0.02, "side": 0.04, "up": 0, "yaw": 8}, "foot_r": {"fwd": -0.22, "side": 0.14, "up": 0.13, "yaw": 12, "pitch": -20}, "l": {"arm": [0.25, -0.75, 0.6], "fore": [-0.35, -0.1, 0.9]}, "r": {"arm": [0.4, -0.75, -0.5], "fore": [0.25, -0.75, -0.2]}}
+	]},
+	"skate_glide": {"flow": true, "keys": [
+		{"t": 0.8, "pelvis": {"drop": 0.14, "lean": 14, "turn": 6}, "waist": {"lean": 12, "turn": -4}, "head": {"nod": -8, "turn": -2}, "foot_l": {"fwd": 0.16, "side": 0.05, "yaw": 6}, "foot_r": {"fwd": -0.14, "side": 0.05, "yaw": 14}, "l": {"arm": [0.55, -0.75, 0.15], "fore": [0.3, -0.55, 0.6]}, "r": {"arm": [0.6, -0.72, -0.2], "fore": [0.45, -0.6, 0.4]}},
+		{"t": 0.8, "pelvis": {"drop": 0.16, "lean": 15, "turn": 8}, "waist": {"lean": 13, "turn": -6}, "l": {"arm": [0.58, -0.72, 0.2], "fore": [0.32, -0.5, 0.65]}, "r": {"arm": [0.62, -0.7, -0.25], "fore": [0.48, -0.6, 0.3]}}
+	]},
+	"skate_fast": {"flow": true, "keys": [
+		{"t": 0.35, "pelvis": {"drop": 0.36, "lean": 38, "turn": 8}, "waist": {"lean": 18, "turn": -8}, "head": {"nod": -34, "turn": 0}, "foot_l": {"fwd": 0.2, "side": 0.04, "yaw": 4}, "foot_r": {"fwd": -0.2, "side": 0.04, "yaw": 12}, "l": {"arm": [0.35, -0.35, -0.85], "fore": [0.2, 0.05, -0.95]}, "r": {"arm": [0.35, -0.35, -0.85], "fore": [0.2, 0.05, -0.95]}},
+		{"t": 0.35, "pelvis": {"drop": 0.38, "lean": 40}, "l": {"arm": [0.38, -0.3, -0.85], "fore": [0.24, 0.1, -0.95]}, "r": {"arm": [0.38, -0.3, -0.85], "fore": [0.24, 0.1, -0.95]}}
+	]},
+	"skate_brake": {"flow": true, "keys": [
+		{"t": 0.3, "stance": {"turn": 70}, "pelvis": {"drop": 0.26, "lean": 8, "tilt": 16}, "waist": {"turn": -34, "lean": 14, "tilt": -8}, "head": {"turn": -36, "nod": 0}, "foot_l": {"fwd": 0.02, "side": 0.16, "yaw": 0}, "foot_r": {"fwd": 0.0, "side": 0.22, "yaw": 0}, "arms": {"arm": [0.85, -0.1, 0.2], "fore": [0.8, 0.15, 0.4]}},
+		{"t": 0.3, "pelvis": {"drop": 0.28}, "arms": {"arm": [0.88, -0.02, 0.2], "fore": [0.8, 0.25, 0.4]}}
+	]},
+	"skate_air": {"flow": true, "keys": [
+		{"t": 0.4, "pelvis": {"lean": 12, "turn": 10}, "waist": {"lean": 14, "turn": -8}, "head": {"nod": -2}, "foot_l": {"fwd": 0.2, "side": 0.06, "up": 0.34, "pitch": -4}, "foot_r": {"fwd": -0.16, "side": 0.08, "up": 0.24, "pitch": -26}, "l": {"arm": [0.8, 0.15, 0.35], "fore": [0.55, 0.65, 0.45]}, "r": {"arm": [0.9, 0.05, -0.2], "fore": [0.8, 0.5, 0.15]}},
+		{"t": 0.4, "foot_l": {"up": 0.31}, "foot_r": {"up": 0.27}, "l": {"arm": [0.82, 0.25, 0.3], "fore": [0.55, 0.72, 0.4]}, "r": {"arm": [0.88, 0.16, -0.2], "fore": [0.78, 0.55, 0.15]}}
+	]},
+	"skate_grab": {"flow": true, "keys": [
+		{"t": 0.4, "pelvis": {"lean": 34, "turn": 26}, "waist": {"lean": 34, "turn": -10}, "head": {"nod": -26, "turn": -14}, "foot_l": {"fwd": 0.26, "side": 0.0, "up": 0.52, "pitch": 6}, "foot_r": {"fwd": -0.08, "side": 0.12, "up": 0.5, "pitch": -20}, "l": {"arm": [0.15, -0.75, 0.65], "fore": [-0.1, -0.95, 0.3]}, "r": {"arm": [0.75, 0.55, -0.35], "fore": [0.6, 0.8, -0.1]}},
+		{"t": 0.4, "r": {"arm": [0.7, 0.62, -0.35], "fore": [0.5, 0.86, -0.1]}}
+	]},
+	"skate_spin": {"flow": true, "keys": [
+		{"t": 0.3, "pelvis": {"lean": 4}, "waist": {"lean": 6, "turn": 18}, "head": {"turn": 24}, "foot_l": {"fwd": 0.08, "side": -0.03, "up": 0.22, "pitch": -24}, "foot_r": {"fwd": -0.05, "side": -0.03, "up": 0.16, "pitch": -30}, "l": {"arm": [0.25, -0.55, 0.75], "fore": [-0.75, 0.35, 0.5]}, "r": {"arm": [0.2, -0.6, 0.75], "fore": [-0.75, 0.2, 0.6]}},
+		{"t": 0.3, "foot_l": {"up": 0.25}}
+	]},
+	"skate_ball": {"flow": true, "keys": [
+		{"t": 0.3, "pelvis": {"lean": 42}, "waist": {"lean": 38}, "chest": {"lean": 10}, "head": {"nod": 20}, "foot_l": {"fwd": 0.2, "side": 0.02, "up": 0.6, "pitch": -10}, "foot_r": {"fwd": 0.16, "side": 0.02, "up": 0.58, "pitch": -10}, "arms": {"arm": [0.3, -0.7, 0.65], "fore": [-0.2, -0.85, 0.35]}},
+		{"t": 0.3, "foot_l": {"up": 0.62}}
+	]},
+	"skate_grind": {"flow": true, "keys": [
+		{"t": 0.45, "stance": {"turn": 78}, "pelvis": {"drop": 0.3, "lean": 8}, "waist": {"turn": -30, "lean": 16}, "head": {"turn": -46, "nod": -2}, "foot_l": {"side": 0.27, "fwd": 0.0, "yaw": 10}, "foot_r": {"side": 0.27, "fwd": 0.0, "yaw": 14}, "l": {"arm": [0.9, 0.2, 0.0], "fore": [0.75, 0.55, 0.3]}, "r": {"arm": [0.9, 0.05, 0.25], "fore": [0.85, 0.25, 0.4]}},
+		{"t": 0.45, "pelvis": {"drop": 0.33, "lean": 11, "tilt": 2}, "waist": {"turn": -26}, "l": {"arm": [0.88, 0.34, 0.0], "fore": [0.7, 0.62, 0.3]}, "r": {"arm": [0.92, -0.06, 0.25], "fore": [0.88, 0.12, 0.4]}}
+	]},
+	"skate_grind_low": {"flow": true, "keys": [
+		{"t": 0.5, "stance": {"turn": 18}, "pelvis": {"drop": 0.46, "lean": 16}, "waist": {"turn": -10, "lean": 16}, "head": {"turn": -6, "nod": -12}, "foot_l": {"side": -0.08, "fwd": 0.44, "yaw": -14, "pitch": 0}, "foot_r": {"side": -0.08, "fwd": -0.2, "yaw": 30, "pitch": -16}, "l": {"arm": [0.85, -0.05, 0.4], "fore": [0.7, 0.35, 0.6]}, "r": {"arm": [0.75, 0.25, -0.55], "fore": [0.6, 0.6, -0.45]}},
+		{"t": 0.5, "pelvis": {"drop": 0.49, "tilt": 3}, "l": {"arm": [0.85, 0.08, 0.4]}, "r": {"arm": [0.75, 0.14, -0.55]}}
+	]},
+	"skate_wall_left": {"flow": true, "keys": [
+		{"t": 0.35, "pelvis": {"drop": 0.2, "lean": 10, "turn": 14}, "waist": {"turn": 12, "lean": 10}, "head": {"turn": -20, "nod": -6}, "foot_l": {"fwd": 0.24, "side": 0.1, "yaw": 4}, "foot_r": {"fwd": -0.2, "side": 0.02, "yaw": 14}, "l": {"arm": [0.95, -0.15, -0.1], "fore": [0.9, 0.25, 0.1]}, "r": {"arm": [0.7, 0.35, 0.45], "fore": [0.4, 0.75, 0.5]}},
+		{"t": 0.35, "pelvis": {"drop": 0.23}, "r": {"arm": [0.72, 0.42, 0.4], "fore": [0.42, 0.8, 0.4]}}
+	]},
+	"skate_wall_right": {"flow": true, "keys": [
+		{"t": 0.35, "pelvis": {"drop": 0.2, "lean": 10, "turn": -14}, "waist": {"turn": -12, "lean": 10}, "head": {"turn": 20, "nod": -6}, "l": {"arm": [0.7, 0.35, 0.45], "fore": [0.4, 0.75, 0.5]}, "r": {"arm": [0.95, -0.15, -0.1], "fore": [0.9, 0.25, 0.1]}, "foot_l": {"fwd": -0.2, "side": 0.02, "yaw": 14}, "foot_r": {"fwd": 0.24, "side": 0.1, "yaw": 4}},
+		{"t": 0.35, "pelvis": {"drop": 0.23}, "l": {"arm": [0.72, 0.42, 0.4], "fore": [0.42, 0.8, 0.4]}}
+	]},
+	"skate_stumble": {"flow": true, "keys": [
+		{"t": 0.14, "pelvis": {"drop": 0.2, "lean": 36, "side": 0.04}, "waist": {"lean": 20, "turn": 20}, "head": {"nod": -20}, "foot_l": {"fwd": 0.3, "up": 0.0, "yaw": 10}, "foot_r": {"fwd": -0.3, "up": 0.2, "yaw": 20, "pitch": -30}, "l": {"arm": [0.8, 0.5, 0.2], "fore": [0.6, 0.75, 0.2]}, "r": {"arm": [0.75, -0.2, 0.6], "fore": [0.6, 0.0, 0.8]}},
+		{"t": 0.14, "pelvis": {"drop": 0.26, "lean": 26, "side": -0.04}, "waist": {"lean": 14, "turn": -20}, "foot_l": {"fwd": 0.0, "up": 0.14, "yaw": 10}, "foot_r": {"fwd": 0.1, "up": 0.0, "yaw": 20, "pitch": 0}, "l": {"arm": [0.75, -0.2, 0.6], "fore": [0.6, 0.0, 0.8]}, "r": {"arm": [0.8, 0.55, -0.1], "fore": [0.6, 0.8, 0.0]}}
+	]}
+}
