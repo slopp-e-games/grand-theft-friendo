@@ -1,0 +1,244 @@
+class_name CityPlay
+extends Node3D
+## Someone to play as, and the others in the city. When the city stands, a character steps onto a sidewalk near its
+## middle; whoever plays in the same city on the same network and comes near is in the same world from then on,
+## without anybody joining anything, until they are far apart again. Owns: which parts there are and how they are
+## wired. Being online is a setting, on unless the player turns it off (Esc, Network).
+##
+## For one run, after `--`: `online=false`, `view=fly` for the flying camera, `name=Ana`, `at=X,Z` or `at=X,Z,DEGREES`,
+## `look=2` for which of the people to be, `colour=0` for the paint.
+
+const ONLINE := &"network.online"
+## Raise the number when what is sent changes: only the same text meets.
+const NETWORK_VERSION := 1
+const MEET_M := 50.0
+const PART_M := 90.0
+const STEP_M := 1.0  ## walked before the others on the network hear of it
+const SPAWN_M := 45.0  ## from the middle of the city
+
+var world := OpenWorld.new()
+var changes := WorldChanges.new(world)
+var nearby := NearbyPlay.new(world)
+var paint := SprayPaint.new(world, changes)
+var cans := TrashCans.new(changes)
+var others: OtherPlayers
+var walker := ThirdPersonWalker.new()
+var things: NetWorld
+
+var _args := KeyValueArgs.parse()
+var _keys := PlayInput.new()
+var _looks := Looks.new()
+var _look := 0
+var _colour := 0
+var _told_at := Vector3.INF
+var _bounds := AABB()
+var _menu: DefaultPauseMenu
+var _here := Label.new()
+
+@onready var _city: FriendoCity = get_parent()
+@onready var _fly: FreeFlyCamera = $"../Camera"
+
+
+## Waits for the city.
+func _ready() -> void:
+	set_physics_process(false)
+	_city.finished.connect(_start)
+
+
+## Puts everything in place, the network last.
+func _start() -> void:
+	var area := _city.city.heightmap_bounds
+	_bounds = AABB(Vector3(area.position.x, -20.0, area.position.y), Vector3(area.size.x, 200.0, area.size.y)).grow(20.0)
+	_look = int(KeyValueArgs.number(_args, &"look", randi() % _looks.count()))
+	_colour = int(KeyValueArgs.number(_args, &"colour", randi() % SprayPaint.COLOURS.size()))
+	others = OtherPlayers.new(_looks)
+	_step_onto_the_street()
+	add_child(paint)
+	add_child(others)
+	_show_who_is_here()
+	EventBus.subscribe(OpenWorldSessionChanged, _on_session_changed)
+	EventBus.subscribe(NetPlayerJoined, _on_roster_changed)
+	EventBus.subscribe(NetPlayerLeft, _on_roster_changed)
+	EventBus.subscribe(SettingChanged, _on_setting_changed)
+	world.game = "friendo/%d/%d/%d" % [NETWORK_VERSION, _city.city_seed, _city.city_size]  # friendo/1/31/400
+	world.player_name = _args.get(&"name", "Player %d" % (randi() % 900 + 100))  # Player 412
+	changes.check = _is_possible
+	nearby.meet_m = MEET_M
+	nearby.part_m = PART_M
+	add_child(world)
+	add_child(cans)
+	cans.build(_city.city, _city.city_seed)
+	_add_menu()
+	_keys.spray.just_triggered.connect(spray)
+	_keys.kick.just_triggered.connect(kick)
+	_keys.change_view.just_triggered.connect(_on_change_view)
+	_keys.enable()
+	set_physics_process(true)
+	nearby.on = _menu.store.get_value(ONLINE) if not _args.has(&"online") else _args[&"online"] == "true"
+	if _args.get(&"view", "") == "fly":
+		change_view()
+	# The release's test looks for this line.
+	print("CityPlay: ready, online: %s, bodies: %s" % [nearby.on, physics_engine()])  # CityPlay: ready, online: true, bodies: JoltPhysicsDirectBodyState3D
+
+
+## Leaves nothing listening.
+func _exit_tree() -> void:
+	_looks.finish()
+	EventBus.unsubscribe(OpenWorldSessionChanged, _on_session_changed)
+	EventBus.unsubscribe(NetPlayerJoined, _on_roster_changed)
+	EventBus.unsubscribe(NetPlayerLeft, _on_roster_changed)
+	EventBus.unsubscribe(SettingChanged, _on_setting_changed)
+	_keys.disable()
+
+
+## Tells the others where we are; those outside our session only after a step.
+func _physics_process(_delta: float) -> void:
+	others.tell(walker, _look)
+	if walker.global_position.distance_to(_told_at) >= STEP_M:
+		_told_at = walker.global_position
+		nearby.move_to(_told_at)
+
+
+## Stamps the wall in front of the character. False where there is none.
+func spray() -> bool:
+	return walker.can_process() and paint.spray(walker, _colour)
+
+
+## Kicks the loose thing in front of the character. False where there is none.
+func kick() -> bool:
+	return walker.can_process() and Kick.at_what_is_near(walker)
+
+
+## Which physics engine really moves things, by what it hands out for a body.
+func physics_engine() -> String:
+	return PhysicsServer3D.body_get_direct_state(walker.get_rid()).get_class()
+
+
+## Goes from the character to the flying camera or back. The character stands where it was meanwhile.
+func change_view() -> void:
+	if _fly.enabled:
+		_fly.enabled = false
+		walker.process_mode = Node.PROCESS_MODE_INHERIT
+		walker.camera.make_current()
+	else:
+		walker.process_mode = Node.PROCESS_MODE_DISABLED
+		_fly.align_to(walker.camera)
+		_fly.enabled = true
+
+
+# --- Setting up ---
+
+
+## A place on a sidewalk near the middle of the city, or where the run was told.
+func _step_onto_the_street() -> void:
+	walker.disable_mode = CollisionObject3D.DISABLE_MODE_KEEP_ACTIVE
+	_fly.enabled = false
+	add_child(walker)
+	_looks.dress(walker.figure, _look)
+	if _args.has(&"at"):
+		var spot := (_args[&"at"] as String).split_floats(",")
+		_stand(Vector2(spot[0], spot[1]))
+		walker.face(Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(spot[2]) if spot.size() > 2 else 0.0))
+		return
+	var middle := _city.city.city_bounds.get_center()
+	var spots: Array[Vector2] = []
+	for strip: SidewalkStrip in _city.city.sidewalks:
+		if not strip.is_corner and strip.curb_line.size() > 1 and strip.outer_line.size() > 1:
+			var spot := PathLine.new(strip.curb_line).at(4.0).lerp(PathLine.new(strip.outer_line).at(4.0), 0.4)
+			if spot.distance_to(middle) < SPAWN_M:
+				spots.append(spot)
+	spots.shuffle()
+	for spot in spots:
+		if _stand(spot):
+			return
+	_stand(middle)
+
+
+## Stands the character on the ground there. False where there is no room.
+func _stand(spot: Vector2) -> bool:
+	return walker.stand_at(Vector3(spot.x, _city.city.get_height_at(spot) + 0.2, spot.y), 1.0)
+
+
+## The toolkit's Esc menu, with a tab for being online.
+func _add_menu() -> void:
+	var online := SettingDef.toggle(ONLINE, true).labelled("Play with others on this network", "network")
+	_menu = DefaultPauseMenu.new([online])
+	add_child(_menu)
+	var box := VBoxContainer.new()
+	var toggle := CheckButton.new()
+	toggle.text = online.label
+	box.add_child(toggle)
+	var note := Label.new()
+	note.text = "Anyone in the same city who comes near is in your world, and you in theirs. Off, the game opens no port and sends nothing. It never goes further than your own network."
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.theme_type_variation = UiBaseTheme.NOTE
+	box.add_child(note)
+	var binding := SettingBinding.new(_menu.store)
+	box.add_child(binding)
+	binding.bind_toggle(toggle, ONLINE)
+	_menu.menu.register_tab("Network", box)
+
+
+## One line in the corner: who is in this world.
+func _show_who_is_here() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	_here.position = Vector2(16.0, 12.0)
+	_here.add_theme_constant_override(&"outline_size", 6)
+	_here.add_theme_color_override(&"font_outline_color", Color.BLACK)
+	layer.add_child(_here)
+
+
+# --- What happens ---
+
+
+## Another session: ours again, or theirs. Everything that moves starts afresh in it; what changed for good comes
+## along by itself (`WorldChanges`).
+func _on_session_changed(event: OpenWorldSessionChanged) -> void:
+	if event.world != world:
+		return
+	if things != null:
+		things.queue_free()
+	things = NetWorld.new(event.session, [others.kind, cans.loose.kind])
+	add_child(things)
+	others.things = things
+	others.tell(walker, _look)
+	cans.loose.things = things
+	nearby.things = things
+	_write_who_is_here()
+
+
+## Somebody came or went.
+func _on_roster_changed(event: RefCounted) -> void:
+	if event.get(&"session") == world.session:
+		_write_who_is_here()
+
+
+## The player turned being online on or off.
+func _on_setting_changed(event: SettingChanged) -> void:
+	if event.key == ONLINE and is_physics_processing():
+		nearby.on = event.value
+		_write_who_is_here()
+
+
+## Keeps the line in the corner true.
+func _write_who_is_here() -> void:
+	var names := PackedStringArray()
+	for player in world.session.players():
+		if player.id != world.session.my_id:
+			names.append(player.name)
+	_here.text = "Alone" if names.is_empty() else "With %s" % ", ".join(names)  # With Ana, Bo
+
+
+## Host: whether a change somebody asks for can happen in this city.
+func _is_possible(_from_id: int, key: int, data: PackedByteArray) -> bool:
+	var stamp := SprayPaint.read(data)
+	if not stamp.is_empty():
+		return key > 0xFFFFFFFF and _bounds.has_point(stamp[0])
+	return data.is_empty() and key > 0xFFFFFFFF or cans.is_possible(key, data, _bounds)
+
+
+## The key for it, except while a menu has the keyboard.
+func _on_change_view() -> void:
+	if can_process():
+		change_view()

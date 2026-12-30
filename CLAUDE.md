@@ -7,5 +7,8 @@ A city game in Godot 4.8, put together from what the other games already make: b
 - city-gen is the submodule `lib/city-gen`, under the same rule. Its class docs say what is safe on a worker thread.
 - Models are not in git. A new one is a section in `built_models.cfg`, built by the editor ([manual](lib/edub-toolkit/docs/tools/blender/built-models.md)). The exception is `assets/models/people/`: finished MakeHuman people, built by hand from `config/characters/` (README, "Characters").
 - This repository is public and the toolkit is private: link to toolkit code, never copy it in.
+- What anybody can change in the world goes through `CityPlay.changes` (the toolkit's `WorldChanges`), loose things through its `LooseThings`: then everybody has it, and it stays when players meet and part. After a change there, run `tools/together/test_together.py` (README, "Test it").
+- The city must come out the same from the same seed on every computer. Raise `CityPlay.NETWORK_VERSION` when what is sent changes.
+- Physics is Jolt (`project.godot`). No physics of our own.
 - Releases: `.github/workflows/release.yml`, started by hand (README, "Make a release"). Anything brought in from someone else goes in `CREDITS.md` in the same commit.
 - An agent checks that things run; how they look and feel is the human's call.

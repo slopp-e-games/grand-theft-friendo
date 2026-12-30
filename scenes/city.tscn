@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/city/friendo_city.gd" id="1_city"]
 [ext_resource type="Script" path="res://scripts/city/city_buildings.gd" id="2_buildings"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/city/city_traffic.gd" id="4_traffic"]
 [ext_resource type="Script" path="res://scripts/people/city_crowd.gd" id="5_crowd"]
 [ext_resource type="Script" path="res://addons/edub_toolkit/dev/viewer/free_fly_camera.gd" id="6_camera"]
+[ext_resource type="Script" path="res://scripts/play/city_play.gd" id="7_play"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
 ground_bottom_color = Color(0.42, 0.45, 0.4, 1)
@@ -66,6 +67,9 @@ transform = Transform3D(0.998752, -0.008598, 0.049192, 0.000000, 0.985067, 0.172
 current = true
 far = 2500.0
 script = ExtResource("6_camera")
+
+[node name="Play" type="Node3D" parent="."]
+script = ExtResource("7_play")
 
 [node name="Loading" type="CanvasLayer" parent="."]
 

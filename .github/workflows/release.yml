@@ -151,13 +151,14 @@ jobs:
         shell: pwsh
         run: |
           Expand-Archive *.zip -DestinationPath game
-          $run = Start-Process game/GrandTheftFriendo.exe -ArgumentList '--headless','--quit-after','300' -PassThru -RedirectStandardOutput out.txt -RedirectStandardError err.txt
+          $run = Start-Process game/GrandTheftFriendo.exe -ArgumentList '--headless','--quit-after','1500' -PassThru -RedirectStandardOutput out.txt -RedirectStandardError err.txt
           if (-not $run.WaitForExit(120000)) { $run.Kill(); throw 'The game did not close by itself' }
           $log = "$env:APPDATA/Godot/app_userdata/Grand Theft Friendo/logs/godot.log"
           $said = Get-Content out.txt, err.txt, $log -ErrorAction SilentlyContinue
           $said
           if ($run.ExitCode -ne 0) { throw "The game ended with code $($run.ExitCode)" }
           if (-not ($said -match 'Godot Engine v')) { throw 'The game wrote no log, so nothing shows that it started' }
+          if (-not ($said -match 'CityPlay: ready, online: True, bodies: JoltPhysics')) { throw 'Nobody could play: the character, the network or Jolt is missing' }
           # A car missing from the build is a warning, not a crash.
           if ($said -match 'ERROR|WARNING') { throw 'The game started with errors or warnings' }
 
@@ -191,4 +192,4 @@ jobs:
             --title "Grand Theft Friendo $VERSION" --generate-notes \
             --notes "For Windows. Unpack the zip and run GrandTheftFriendo.exe. Windows may warn that it does not know the publisher, because the game is not signed.
 
-          Hold the right mouse button to look around, W/A/S/D to fly, E and Q for up and down, Shift for faster."
+          W/A/S/D and the mouse to walk, F to spray paint a wall, C to kick, V to fly over the city, Esc for the rest. Anybody on your network who plays too is in your city as soon as you come near each other."

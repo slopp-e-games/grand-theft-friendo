@@ -2,7 +2,7 @@
 
 ![A street in the city, with people on the sidewalk and buildings around it](docs/city.png)
 
-A Godot 4.8 city game. So far it holds a city to fly around in: streets and buildings laid out by city-gen each time the game starts, cars from the toolkit's car generator driving through it, and people walking the sidewalks. There is no one to play as yet.
+A Godot 4.8 city game. So far: a city laid out by city-gen each time the game starts, with cars from the toolkit's car generator and people on the sidewalks; a character to walk around in it, who can spray paint walls and kick trash cans; and other players on your own network, who are in your city as soon as they come near.
 
 ## Run it
 
@@ -11,7 +11,17 @@ git submodule update --init lib/edub-toolkit lib/city-gen
 bash lib/edub-toolkit/addons/edub_toolkit/sh/link-addons.sh
 ```
 
-Then open the project in Godot 4.8. The first time it opens, the editor builds the seven cars from their scripts, which needs Blender 5.3.1 or Docker (`docker-compose.yml` holds the version). Press Play for the city, `scenes/city.tscn`: hold the right mouse button to look around, W/A/S/D to fly, E and Q for up and down, Shift for faster. `scenes/car_street.tscn` shows the cars on their own.
+Then open the project in Godot 4.8. The first time it opens, the editor builds the seven cars from their scripts, which needs Blender 5.3.1 or Docker (`docker-compose.yml` holds the version). Press Play for the city, `scenes/city.tscn`. `scenes/car_street.tscn` shows the cars on their own.
+
+| Keys | |
+|---|---|
+| W A S D, mouse, Shift, Space, Ctrl | walk, look, run, jump, crouch |
+| F | spray paint the wall in front of you |
+| C | kick what is in front of you |
+| V | fly over the city, and back: right mouse button to look, W A S D, E and Q for up and down |
+| Esc | settings, every key, and Network |
+
+A gamepad works too; the Esc menu lists its buttons.
 
 The repositories in `lib/` are private, so the first command needs an account that can read them.
 
@@ -26,6 +36,27 @@ Needed once, because the repositories in `lib/` are private: a secret named `TOO
 
 The build itself is `tools/release/build.sh`, which also runs on any Linux machine; its first lines say what it needs.
 
+## Playing together
+
+Start the game on two computers on the same network, or twice on one. That is all: whoever comes within 50 m of you is in your world, and past 90 m you are each in your own again. No menu, no address, no server.
+
+- **What you share:** each other's characters, the paint on the walls, and the trash cans, which the engine's Jolt physics moves on one of the computers while the others show it.
+- **When you meet** the two worlds are added together: you see what they did before, and they see what you did. If you both moved the same can, the one whose world it became decides.
+- **When you part** each of you keeps everything you had in common, because you both saw it.
+- **Not shared yet:** the cars and the people of the city. Each computer moves its own.
+
+It is on unless you turn it off (Esc, **Network**), and then the game opens no port and sends nothing. It never goes further than your own network. Windows may ask whether to let the game through its firewall: say yes for private networks.
+
+For one run, after `--`: `online=false`, `view=fly`, `name=Ana`, `at=X,Z`. The networking itself is the toolkit's [multiplayer](lib/edub-toolkit/addons/edub_toolkit/multiplayer/README.md).
+
+### Test it
+
+```bash
+GODOT=/path/to/godot python3 tools/together/test_together.py
+```
+
+Needs Linux, `ip`, and root or user namespaces. It starts two copies of the game as two pretend computers, walks their characters by script, and compares what the two games have in their worlds: paint and a can from before they met, each other's characters, cans that either of them kicks, and what is left when they part. It fails when a can at rest is more than 1 cm or 1 degree off. A second test checks that switched off means silent. `tools/together/film.py` films the same thing from the second player's view.
+
 ## What is where
 
 | Path | What |
@@ -35,6 +66,8 @@ The build itself is `tools/release/build.sh`, which also runs on any Linux machi
 | `export_presets.cfg`, `.etk/release.d/`, `tools/release/` | How the Windows game is built |
 | `CREDITS.md` | What the game ships that someone else made |
 | `scenes/city.tscn`, `scripts/city/` | The city: city-gen lays it out when the game starts, and this draws it and drives the cars |
+| `scripts/play/` | The player: the character, spray paint, trash cans, the other players, and how they are wired (`city_play.gd`) |
+| `tools/together/` | The test and the film of two games meeting |
 | `scripts/people/` | The people: MakeHuman characters and box figures on the toolkit's skeleton, where they walk and how they move |
 | `config/characters/` | What the MakeHuman people look like |
 | `scripts/traffic_cars.gd` | Loads and paints a car, for the city and the test street |
@@ -52,12 +85,10 @@ It is made fresh each time the game starts, in two to three seconds. `city_seed`
 
 Each file in `config/characters/` describes one person for the toolkit's MakeHuman builder. Building them takes Blender 5.3.1, MPFB 2.0.18 (MakeHuman's Blender add-on) and MakeHuman's standard assets; the toolkit's `docs/tools/blender/mpfb-human.md` says how to set those up. The finished models are kept in git, because the release build has none of that.
 
-The files use `under_clothes` and `pixels`, which the builder has on the toolkit's branch `upstream/human-under-clothes` and not yet in the version this game is pinned to.
-
 ```bash
 bash addons/edub_toolkit/sh/blender.sh addons/edub_toolkit/blender/mh_human.py assets/models/people config/characters/*.json
 ```
 
 ## Not here yet
 
-Someone to play as, building interiors, and a city that grows as you travel. Cars and people pass through each other now and then at tight corners.
+Cars to drive, traffic and people that are the same for everybody, building interiors, sounds, and a city that grows as you travel. When two worlds meet, things snap into place. Cars and people pass through each other now and then at tight corners, and through the player.
