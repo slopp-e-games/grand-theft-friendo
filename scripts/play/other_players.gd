@@ -81,7 +81,7 @@ func _on_appeared(event: NetBodyAppeared) -> void:
 	label.text = _name_of(body)
 	label.position.y = NAME_HEIGHT
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.pixel_size = 0.004
+	label.pixel_size = 0.007
 	label.outline_size = 10
 	label.layers = Looks.LAYER
 	figure.add_child(label)

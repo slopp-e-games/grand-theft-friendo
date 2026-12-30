@@ -21,10 +21,14 @@ func begin() -> void:
 	var view := _play.get_viewport()
 	view.msaa_3d = Viewport.MSAA_DISABLED
 	view.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
+	if OS.has_environment("FILM_SHARPNESS"):
+		view.scaling_3d_scale = OS.get_environment("FILM_SHARPNESS").to_float()
 	view.world_3d.environment.ssao_enabled = false
 	var layer := CanvasLayer.new()
 	_play.add_child(layer)
-	_line.position = Vector2(16.0, 44.0)
+	_line.position = Vector2(16.0, 48.0)
+	_line.add_theme_font_size_override(&"font_size", 28)
+	_play._here.add_theme_font_size_override(&"font_size", 28)
 	_line.add_theme_constant_override(&"outline_size", 6)
 	_line.add_theme_color_override(&"font_outline_color", Color.BLACK)
 	layer.add_child(_line)
