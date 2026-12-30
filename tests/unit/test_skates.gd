@@ -139,6 +139,20 @@ func test_it_is_helped_onto_a_rail_it_nearly_misses_unless_it_steers_away() -> v
 	assert_eq(_skates.on, SkateMotion.On.STREET)
 
 
+## Caught from 80 cm aside, no step is longer than a stride at this speed, and then it is on the rail.
+func test_it_slides_onto_a_rail_and_does_not_jump_there() -> void:
+	_rail(Vector3(0.8, 1.0, 2.0), 30.0)
+	_put(Vector3(0, 1.4, 0), Vector3(0, 0.0, -9.0))
+	var longest := [0.0, _body.global_position]
+	await _go(Vector3.FORWARD, 0.6, func() -> bool:
+		longest[0] = maxf(longest[0], _body.global_position.distance_to(longest[1]))
+		longest[1] = _body.global_position
+		return false)
+	assert_eq(_skates.on, SkateMotion.On.RAIL)
+	assert_lt(longest[0], 0.35)
+	assert_almost_eq(_body.global_position.x, 0.8, 0.02)
+
+
 ## Along a wall for half a second, then off it.
 func test_a_wall_carries_and_a_kick_goes_higher() -> void:
 	_box(Vector3(1, 8, 40), Vector3(1.5, 4, -20))

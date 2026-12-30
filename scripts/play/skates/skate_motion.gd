@@ -29,6 +29,8 @@ const HILL := 0.65
 const RAIL_LEAST := 5.0
 const RAIL_END_UP := 1.0
 const HOP_ASIDE := 4.5
+## Caught from a little aside, it slides onto the rail at this rate (1/s), or it would jump there.
+const ONTO_RAIL_RATE := 18.0
 ## Metres a second aside that it is helped toward the rail it is on the way to.
 const HELP := 2.5
 ## What landing across a rail costs, at the most.
@@ -88,6 +90,8 @@ var _jump_asked := 0.0
 var _may_jump := 0.0
 var _wall_left := 0.0
 var _kick_back := 0.0
+## How far from the rail it was as it caught it, gone in a few steps.
+var _beside_rail := Vector3.ZERO
 var _left_rail: GrindRail
 var _left_ago := 0.0
 var _slope := 0.0
@@ -315,7 +319,7 @@ func _land_on(caught: RailMap.Catch) -> void:
 	speed = maxf(speed + maxf(rising * way.y, 0.0), RAIL_LEAST)
 	heading = level
 	rising = 0.0
-	body.global_position = rail.rail.at(rail.along)
+	_beside_rail = body.global_position - rail.rail.at(rail.along)
 	if not _finish_trick():
 		return
 	_gain(run.link(rail.rail))
@@ -340,7 +344,8 @@ func _grind(wish: Vector3, delta: float) -> void:
 		return
 	if line.closed:
 		rail.along = fposmod(rail.along, line.length)
-	body.global_position = line.at(rail.along)
+	_beside_rail *= exp(-ONTO_RAIL_RATE * delta)
+	body.global_position = line.at(rail.along) + _beside_rail
 	body.velocity = way * speed
 	var level := Vector3(way.x, 0.0, way.z)
 	if level.length() > 0.05:
