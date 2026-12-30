@@ -7,6 +7,9 @@ extends Node
 ##   walk X Z, run X Z    straight there, looking where it goes
 ##   look DEGREES [DOWN]  turns the view, 0 to the north (-Z)
 ##   look_at X Y Z        turns the view to a place
+##   press MOVE           the key of a way to get about, as `skates`
+##   push X Z SECONDS     holds the stick toward a place for that long, whatever carries the character
+##   jump                 taps Jump, while something carries it
 ##   spray, kick, wait SECONDS, online true|false, fly, cut (the film ends), quit
 ## Every line it prints starts with LAB and holds JSON: `at` ten times a second, `done` after each line of the file,
 ## and `state` for `tell`: every stamp, and every can that isn't where the city put it.
@@ -55,6 +58,7 @@ func _physics_process(delta: float) -> void:
 		_read_next()
 	var target := _play.walker.global_position
 	var running := false
+	_play.walker.vaulting = false
 	match _now[0] if not _now.is_empty() else "":
 		"walk", "run":
 			target = Vector3(_now[1].to_float(), target.y, _now[2].to_float())
@@ -76,6 +80,17 @@ func _physics_process(delta: float) -> void:
 		"wait":
 			if _doing_s >= _now[1].to_float():
 				_finish()
+		"press":
+			_play.traversal.press(StringName(_now[1]))
+			_finish()
+		"push":
+			target = Vector3(_now[1].to_float(), target.y, _now[2].to_float())
+			_view.x = atan2(-(target - _play.walker.global_position).x, -(target - _play.walker.global_position).z)
+			if _doing_s >= _now[3].to_float():
+				_finish()
+		"jump":
+			_play.walker.vaulting = true
+			_finish()
 		"spray":
 			_finish({"sprayed": _play.spray()})
 		"kick":
@@ -142,12 +157,15 @@ func _log() -> void:
 	var shown := _play.others.places()
 	for player_name in shown:
 		others[player_name] = _round(shown[player_name])
+	var poses := {}
+	for body in _play.others._figures:
+		poses[_play.others._name_of(body)] = _play.others._figures[body].acts.keys()
 	var moving := {}
 	for number in _play.cans.cans.size():
 		if _play.cans.loose.mover_of(number) != LooseThings.Mover.NOBODY:
 			moving[number] = [_round(_play.cans.cans[number].global_position), _play.cans.loose.mover_of(number)]
 	_say({"event": "at", "t": _play.things.now(), "place": _round(_play.walker.global_position), "id": session.my_id,
-			"session": str(session.session_id), "players": session.players().size(), "others": others, "moving": moving,
+			"session": str(session.session_id), "players": session.players().size(), "others": others, "poses": poses, "moving": moving,
 			"stamps": _play.paint.stamps().size(), "worlds": _play.world.games().size(), "port": session.port(),
 			"looking": _play.world.is_looking(), "running": _play.world.is_processing()})
 

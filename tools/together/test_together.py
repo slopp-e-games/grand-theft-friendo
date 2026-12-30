@@ -233,6 +233,21 @@ class TogetherTest(LabTest):
         self.wait("bo has all three", 5, lambda: bo.now()["stamps"] == 3)
         self.assertEqual(len(self.assert_same_world(ana, bo)["stamps"]), 3)
 
+    def test_street_skates_are_seen(self):
+        """Bo skates past ana, jumps, and tags a wall in passing. Ana's game shows all of it, and has the tag."""
+        ana, bo = self.start(("ana", ANA_AT), ("bo", "262,186.4,90"))
+        self.together(ana, bo)
+        bo.do("press skates", "push 230 189 3.2", "spray", "push 200 188.6 0.2", "jump", "push 200 186.6 1.2")
+        self.wait("bo is past", 20, bo.is_done)
+        self.lab.run(1)
+        seen = {pose for line in ana.log() for pose in line["poses"].get("bo", [])}
+        self.assertLessEqual({"skate_push", "skate_air"}, seen, "how bo gets about")
+        fast = [line for line in bo.log() if line["place"][0] < 250]
+        self.assertGreater(math.dist(fast[0]["place"], fast[8]["place"]) / (fast[8]["t"] - fast[0]["t"]) * 1000, 7.5)
+        self.check_seen(bo, ana, lambda line: line["place"], lambda line: line["others"].get("bo"))
+        self.assertTrue(any(line.get("sprayed") for line in bo.machine.lines), "a wall in passing")
+        self.wait("ana has the tag", 5, lambda: ana.now()["stamps"] == 1)
+
     def sockets(self, player):
         """How many UDP sockets are open on a player's machine."""
         count = 0
