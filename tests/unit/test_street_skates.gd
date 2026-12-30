@@ -44,6 +44,7 @@ func _jump() -> void:
 	_walker.vaulting = false
 
 
+## On, up to speed, off again.
 func test_the_key_puts_them_on_and_takes_them_off() -> void:
 	_ways.press(&"skates")
 	await _go(2.5, Vector2(0, 1))
@@ -56,6 +57,7 @@ func test_the_key_puts_them_on_and_takes_them_off() -> void:
 	assert_lt(_walker.velocity.length(), 0.5)
 
 
+## The ankles are as far up as the wheels lift them.
 func test_the_wheels_are_on_the_ground_and_the_feet_in_the_pose() -> void:
 	_ways.press(&"skates")
 	await _go(1.0)
@@ -66,6 +68,7 @@ func test_the_wheels_are_on_the_ground_and_the_feet_in_the_pose() -> void:
 		assert_almost_eq(ankle.y - stands, SkateGear.LIFT, 0.02, bone)
 
 
+## Each key does its one thing, once.
 func test_jump_boost_and_trick_reach_them() -> void:
 	_ways.press(&"skates")
 	await _go(1.5, Vector2(0, 1))
@@ -80,6 +83,7 @@ func test_jump_boost_and_trick_reach_them() -> void:
 	assert_not_null(_skates.motion.trick)
 
 
+## Fly out of the skates, stop, and be on them again.
 func test_other_moves_take_over_and_hand_back() -> void:
 	_ways.press(&"skates")
 	await _go(1.5, Vector2(0, 1))
@@ -94,6 +98,7 @@ func test_other_moves_take_over_and_hand_back() -> void:
 	assert_ne(_ways.current, _skates, "taken away")
 
 
+## A second figure, fed only the bytes that go over the network.
 func test_another_machine_sees_the_same() -> void:
 	var figure := WalkerFigure.new()
 	add_child_autofree(figure)

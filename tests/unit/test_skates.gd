@@ -56,6 +56,7 @@ func _put(at: Vector3, velocity: Vector3, grounded := false) -> void:
 	_skates.start(velocity, Vector3.FORWARD, grounded)
 
 
+## Three seconds of pushing, then one of nothing.
 func test_pushing_gets_to_speed_and_letting_go_keeps_most_of_it() -> void:
 	await _go(Vector3.FORWARD, 3.0)
 	assert_almost_eq(_skates.speed, SkateMotion.PUSH_TO, 0.3)
@@ -65,6 +66,7 @@ func test_pushing_gets_to_speed_and_letting_go_keeps_most_of_it() -> void:
 	assert_almost_eq(_body.global_position.y, 0.0, 0.02)
 
 
+## The same quarter turn at two speeds.
 func test_faster_turns_wider() -> void:
 	_put(Vector3.ZERO, Vector3.FORWARD * 6.0, true)
 	var slow := await _go(Vector3.RIGHT, 3.0, func() -> bool: return _skates.heading.dot(Vector3.RIGHT) > 0.98)
@@ -73,6 +75,7 @@ func test_faster_turns_wider() -> void:
 	assert_gt(fast, slow * 1.3)
 
 
+## High enough for a rail, and not so long that it floats.
 func test_a_jump_is_high_and_short_enough() -> void:
 	_put(Vector3.ZERO, Vector3.FORWARD * 10.0, true)
 	_skates.jump()
@@ -85,6 +88,7 @@ func test_a_jump_is_high_and_short_enough() -> void:
 	assert_almost_eq(seconds + 0.1, 0.9, 0.08)
 
 
+## Onto a rail, along it, up, and down on it again.
 func test_a_flat_rail_costs_nothing_and_counts_once() -> void:
 	var rail := _rail(Vector3(0.4, 1.0, -4.0), 30.0)
 	_put(Vector3(0, 2.0, -3.0), Vector3.FORWARD * 9.0)
@@ -102,6 +106,7 @@ func test_a_flat_rail_costs_nothing_and_counts_once() -> void:
 	assert_eq(_skates.run.links, 1, "and does not count again")
 
 
+## A rail that runs six metres down.
 func test_downhill_gives_speed_and_uphill_takes_it() -> void:
 	_rail(Vector3(0, 8.0, -4.0), 30.0, -6.0)
 	_put(Vector3(0, 8.6, -5.0), Vector3.FORWARD * 9.0)
@@ -110,6 +115,7 @@ func test_downhill_gives_speed_and_uphill_takes_it() -> void:
 	assert_gt(_skates.speed, 11.0)
 
 
+## Nobody is caught by a rail they didn't mean.
 func test_a_rail_does_not_catch_what_goes_across_or_comes_from_below() -> void:
 	_rail(Vector3(0, 1.0, 10.0), 30.0)
 	_put(Vector3(-3, 2.0, 0), Vector3.RIGHT * 9.0)
@@ -120,6 +126,7 @@ func test_a_rail_does_not_catch_what_goes_across_or_comes_from_below() -> void:
 	assert_eq(_skates.on, SkateMotion.On.STREET, "under it")
 
 
+## The same near miss twice, the second time steering off.
 func test_it_is_helped_onto_a_rail_it_nearly_misses_unless_it_steers_away() -> void:
 	_rail(Vector3(1.4, 1.0, -2.0), 30.0)
 	_put(Vector3(0, 2.2, 0), Vector3(0, 3.0, -9.0))
@@ -132,6 +139,7 @@ func test_it_is_helped_onto_a_rail_it_nearly_misses_unless_it_steers_away() -> v
 	assert_eq(_skates.on, SkateMotion.On.STREET)
 
 
+## Along a wall for half a second, then off it.
 func test_a_wall_carries_and_a_kick_goes_higher() -> void:
 	_box(Vector3(1, 8, 40), Vector3(1.5, 4, -20))
 	_put(Vector3(0.0, 0.0, 0.0), Vector3(3.0, 0, -9.0), true)
@@ -152,6 +160,7 @@ func test_a_wall_carries_and_a_kick_goes_higher() -> void:
 	assert_lt(_body.global_position.x, 0.4)
 
 
+## Columns that stick out 15 cm every two metres.
 func test_trim_does_not_end_a_wall_ride() -> void:
 	_box(Vector3(1, 8, 40), Vector3(1.5, 4, -20))
 	for i in 5:
@@ -164,6 +173,7 @@ func test_trim_does_not_end_a_wall_ride() -> void:
 	assert_gt(_skates.speed, 8.5)
 
 
+## The same wall at a slant and straight on.
 func test_a_wall_on_the_street_is_slid_along_and_met_head_on_stops() -> void:
 	_box(Vector3(1, 8, 80), Vector3(1.5, 4, -30))
 	_put(Vector3(0.0, 0.0, 0.0), Vector3(3.0, 0, -9.0), true)
@@ -174,6 +184,7 @@ func test_a_wall_on_the_street_is_slid_along_and_met_head_on_stops() -> void:
 	assert_gt(_skates.stumbling, 0.0)
 
 
+## The same flip from six metres up and from half a metre.
 func test_an_unfinished_trick_costs_and_a_finished_one_pays() -> void:
 	_put(Vector3(0, 6, 0), Vector3.FORWARD * 9.0)
 	_skates.run.link(&"before")
@@ -191,6 +202,7 @@ func test_an_unfinished_trick_costs_and_a_finished_one_pays() -> void:
 	assert_eq(_skates.on, SkateMotion.On.STREET)
 
 
+## Links, and then a while on the street.
 func test_links_raise_the_top_speed_and_the_street_ends_them() -> void:
 	for i in 5:
 		_skates.run.link(i)
@@ -201,6 +213,7 @@ func test_links_raise_the_top_speed_and_the_street_ends_them() -> void:
 	assert_eq(_skates.run.links, 0)
 
 
+## No can, no boost; a tag makes one.
 func test_a_fresh_tag_fills_a_can_and_a_can_is_a_boost() -> void:
 	_put(Vector3.ZERO, Vector3.FORWARD * 8.0, true)
 	_skates.run.cans = 0
@@ -211,6 +224,7 @@ func test_a_fresh_tag_fills_a_can_and_a_can_is_a_boost() -> void:
 	assert_gt(_skates.speed, 12.0)
 
 
+## A ramp of one in three with a run-up.
 func test_it_leaves_a_ramp_going_up() -> void:
 	var tilt := atan(1.0 / 3.0)
 	_box(Vector3(4, 1, 12), Vector3(0, 1.45, -10.0), Vector3(tilt, 0, 0))
