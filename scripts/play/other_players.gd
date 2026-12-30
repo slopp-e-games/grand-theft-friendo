@@ -62,6 +62,16 @@ func places() -> Dictionary[String, Vector3]:
 	return out
 
 
+## How every other player in sight gets about just now: their name -> the number of the move, 0 on foot, and what a line
+## of theirs holds on to.
+func ways() -> Dictionary[String, Array]:
+	var out: Dictionary[String, Array] = {}
+	for body in _figures:
+		_state.from_bytes(body.state.extra, 2, body.state.position)
+		out[_name_of(body)] = [_state.move, _state.anchor]
+	return out
+
+
 ## Moves the figures; only runs while there are any.
 func _physics_process(delta: float) -> void:
 	for body in _figures:

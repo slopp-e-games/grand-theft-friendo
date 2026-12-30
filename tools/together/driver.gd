@@ -7,9 +7,13 @@ extends Node
 ##   walk X Z, run X Z    straight there, looking where it goes
 ##   look DEGREES [DOWN]  turns the view, 0 to the north (-Z)
 ##   look_at X Y Z        turns the view to a place
-##   press MOVE           the key of a way to get about, as `skates`
+##   stick X Y            holds the stick there, x to the right and y forward as the view sees it; stick 0 0 lets go
+##   hold up|down|fast, loose up|down|fast    Jump, Crouch and Run
+##   press MOVE, release MOVE    the key of a way to get about (`scripts/play/ways.gd`), such as wingsuit
+##   until ground|air|over Y|under Y|move MOVE    waits for it, 20 seconds at most
+##   put X Y Z            there at once, for a film's next scene
 ##   push X Z SECONDS     holds the stick toward a place for that long, whatever carries the character
-##   jump                 taps Jump, while something carries it
+##   jump                 taps Jump
 ##   spray, kick, wait SECONDS, online true|false, fly, cut (the film ends), quit
 ## Every line it prints starts with LAB and holds JSON: `at` ten times a second, `done` after each line of the file,
 ## and `state` for `tell`: every stamp, and every can that isn't where the city put it.
@@ -28,6 +32,8 @@ var _now := PackedStringArray()
 var _doing_s := 0.0
 var _logged_ms := 0
 var _view := Vector2.ZERO  ## yaw and pitch asked for
+var _push := Vector2.ZERO
+var _held: Dictionary[String, bool] = {}
 var _home: Dictionary[int, Transform3D] = {}
 
 
@@ -58,7 +64,7 @@ func _physics_process(delta: float) -> void:
 		_read_next()
 	var target := _play.walker.global_position
 	var running := false
-	_play.walker.vaulting = false
+	_play.walker.vaulting = _held.get("up", false)
 	match _now[0] if not _now.is_empty() else "":
 		"walk", "run":
 			target = Vector3(_now[1].to_float(), target.y, _now[2].to_float())
@@ -80,8 +86,27 @@ func _physics_process(delta: float) -> void:
 		"wait":
 			if _doing_s >= _now[1].to_float():
 				_finish()
+		"stick":
+			_push = Vector2(_now[1].to_float(), _now[2].to_float())
+			_finish()
+		"hold", "loose":
+			_held[_now[1]] = _now[0] == "hold"
+			_finish()
 		"press":
-			_play.traversal.press(StringName(_now[1]))
+			_play.traversal.press(_now[1])
+			_finish({"move": _move()})
+		"release":
+			_play.traversal.release(_now[1])
+			_finish({"move": _move()})
+		"until":
+			if _is_so(_now) or _doing_s > 20.0:
+				_finish()
+		"put":
+			_play.traversal.stop()
+			_play.walker.velocity = Vector3.ZERO
+			_play.walker.grounded = false
+			_play.walker.global_position = Vector3(_now[1].to_float(), _now[2].to_float(), _now[3].to_float())
+			_play.walker.orbit.snap_to_target()
 			_finish()
 		"push":
 			target = Vector3(_now[1].to_float(), target.y, _now[2].to_float())
@@ -90,6 +115,8 @@ func _physics_process(delta: float) -> void:
 				_finish()
 		"jump":
 			_play.walker.vaulting = true
+			if not _play.walker.is_carried():
+				_play.walker.jump()
 			_finish()
 		"spray":
 			_finish({"sprayed": _play.spray()})
@@ -111,11 +138,32 @@ func _physics_process(delta: float) -> void:
 			get_tree().quit()
 	_turn(delta)
 	var way := _flat(target - _play.walker.global_position)
-	_play.walker.crouch(false, delta)
-	_play.walker.walk(way.normalized() if way.length() > NEAR_ENOUGH else Vector3.ZERO, running, delta)
+	var pushed := Basis(Vector3.UP, _play.walker.view_yaw()) * Vector3(_push.x, 0.0, -_push.y)
+	_play.walker.crouch(_held.get("down", false), delta)
+	_play.walker.walk(way.normalized() if way.length() > NEAR_ENOUGH else pushed, running or _held.get("fast", false), delta)
 	if Time.get_ticks_msec() - _logged_ms >= LOG_MS:
 		_logged_ms = Time.get_ticks_msec()
 		_log()
+
+
+## Whether what `until` waits for is so.
+func _is_so(line: PackedStringArray) -> bool:
+	var walker := _play.walker
+	match line[1]:
+		"ground":
+			return walker.grounded and _move() == ""
+		"air":
+			return not walker.grounded
+		"over":
+			return walker.global_position.y > line[2].to_float()
+		"under":
+			return walker.global_position.y < line[2].to_float()
+	return _move() == line[2]
+
+
+## The way of getting about in use, empty on foot.
+func _move() -> String:
+	return _play.traversal.current.id if _play.traversal.current != null else ""
 
 
 ## Takes up the next line of the file, if there is one yet.
@@ -167,7 +215,16 @@ func _log() -> void:
 	_say({"event": "at", "t": _play.things.now(), "place": _round(_play.walker.global_position), "id": session.my_id,
 			"session": str(session.session_id), "players": session.players().size(), "others": others, "poses": poses, "moving": moving,
 			"stamps": _play.paint.stamps().size(), "worlds": _play.world.games().size(), "port": session.port(),
-			"looking": _play.world.is_looking(), "running": _play.world.is_processing()})
+			"move": _move(), "seen": _seen(), "hangs_on": _round(_play.traversal.state.anchor), "looking": _play.world.is_looking(), "running": _play.world.is_processing()})
+
+
+## How the others get about, as this game shows them: name -> [number of the move, what a line hangs on].
+func _seen() -> Dictionary:
+	var out := {}
+	var ways := _play.others.ways()
+	for player_name in ways:
+		out[player_name] = [ways[player_name][0], _round(ways[player_name][1])]
+	return out
 
 
 ## The whole changed world: stamps as they are drawn, cans as the physics has them. In the Decks the jam's cars too.

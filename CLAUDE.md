@@ -3,7 +3,7 @@
 A city game in Godot 4.8, put together from what the other games already make: buildings from city-gen, MakeHuman people, cars from the toolkit's car-gen. Do not write a new generator for something one of those already does.
 
 - Mainline is `main`.
-- The toolkit is the submodule `lib/edub-toolkit`; its [CLAUDE.md](lib/edub-toolkit/CLAUDE.md) applies here too. Toolkit changes are committed and pushed there first, then the pin moves. Until its open branches are merged, the pin is the toolkit branch `pinned/grand-theft-friendo-cars`, which holds them together: merge a new one into that, so no pin drops another's work.
+- The toolkit is the submodule `lib/edub-toolkit`; its [CLAUDE.md](lib/edub-toolkit/CLAUDE.md) applies here too. Toolkit changes are committed and pushed there first, then the pin moves. Until its open branches are merged, the pin is the toolkit branch `wip/traversal`, which holds them together (it goes on from `pinned/grand-theft-friendo-cars`): merge a new one into that, so no pin drops another's work.
 - city-gen is the submodule `lib/city-gen`, under the same rule. Its class docs say what is safe on a worker thread.
 - Models are not in git. A new one is a section in `built_models.cfg`, built by the editor ([manual](lib/edub-toolkit/docs/tools/blender/built-models.md)). The exception is `assets/models/people/`: finished MakeHuman people, built by hand from `config/characters/` (README, "Characters").
 - Cars are `config/cars/` (README, "Cars"). New ones are hard-edged like those; the seven smooth ones from the toolkit still build, but don't drive in the city.

@@ -40,7 +40,8 @@ func build(city: CityData) -> void:
 				(boxes.get_or_add([part["colour"], part["mesh"]], []) as Array).append(at)
 				continue
 			_add_mesh(part["mesh"], at, _colour_of(kind, part["colour"], building.id), part["colour"])
-			if kind.begins_with("mass"):
+			# The mass has no lid: the roof is what somebody lands on.
+			if kind.begins_with("mass") or kind.begins_with("roof"):
 				_add_solid(part["mesh"], at, body)
 	for key: Array in boxes:
 		_add_batch(key[1], boxes[key], BuildingRealizer.COLOURS[key[0]] if key[0] != "window" else GLASS, key[0])

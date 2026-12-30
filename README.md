@@ -23,7 +23,7 @@ Then open the project in Godot 4.8. The first time it opens, the editor builds t
 | R in the air | wingsuit: W dives, S pulls up, A and D bank |
 | T in the air | parachute: A and D turn, S brakes |
 | right mouse button, held | web swing, where there is something above to stick to; Space leaps off |
-| Q, hold to aim | grapple hook to the marked edge; hold Space on the way to be thrown past it |
+| Q, hold to aim | grapple hook to the marked edge, over a railing too; hold Space on the way to be thrown past it |
 | Z | street skates, on and off: W A S D steers, Shift uses a can of paint as a boost, F tags the wall you go past |
 | E in the air on skates | a trick, picked by W A S D: land it for speed, or stumble |
 | V | fly over the city, and back: right mouse button to look, W A S D, E and Q for up and down |
@@ -65,7 +65,7 @@ For one run, after `--`: `online=false`, `view=fly`, `name=Ana`, `at=X,Z` or, wh
 GODOT=/path/to/godot python3 tools/together/test_together.py
 ```
 
-Needs Linux, `ip`, and root or user namespaces. It starts two copies of the game as two pretend computers, walks their characters by script, and compares what the two games have in their worlds: paint and a can from before they met, each other's characters, cans that either of them kicks, and what is left when they part. It fails when a can at rest is more than 1 cm or 1 degree off. A second test checks that switched off means silent, and a third meets on two levels of the Decks. `-k decks` runs only that one. `tools/together/film.py` films the same thing from the second player's view.
+Needs Linux, `ip`, and root or user namespaces. It starts two copies of the game as two pretend computers, walks their characters by script, and compares what the two games have in their worlds: paint and a can from before they met, each other's characters, cans that either of them kicks, and what is left when they part. It fails when a can at rest is more than 1 cm or 1 degree off. A second test checks that switched off means silent, and a third meets on two levels of the Decks. `-k decks` runs only that one. Another sees that every way to get about looks the same in both games: which one, how fast, and what a rope hangs on. `tools/together/film.py` films the same thing from the second player's view.
 
 ## What is where
 
@@ -84,6 +84,7 @@ Needs Linux, `ip`, and root or user namespaces. It starts two copies of the game
 | `tests/unit/` | Tests of the skates, run with GUT |
 | `tools/skates/` | A scripted loop through the yard, and the film of a run through the Decks (`film.sh`) |
 | `tools/together/` | The test and the film of two games meeting |
+| `tools/ways/` | The film of every way to get about, played in the Decks |
 | `scripts/people/` | The people: MakeHuman characters and box figures on the toolkit's skeleton, where they walk and how they move |
 | `config/characters/` | What the MakeHuman people look like |
 | `scripts/traffic_cars.gd` | Loads, paints and lights a car, and says which are met where |

@@ -145,7 +145,7 @@ class TogetherTest(LabTest):
         self.wait("they are together", 15, lambda: a.now()["players"] == 2 and b.now()["players"] == 2)
         self.assertEqual(a.now()["session"], b.now()["session"])
 
-    def check_seen(self, owner, viewer, where_owner, where_viewer):
+    def check_seen(self, owner, viewer, where_owner, where_viewer, within=SAME_MOVING_M):
         """Compares where one game had a moving thing with where the other showed it, moment by moment."""
         truth = [(line["t"], where_owner(line)) for line in owner.log() if where_owner(line)]
         gaps = []
@@ -162,7 +162,7 @@ class TogetherTest(LabTest):
         gaps.sort()
         self.assertGreater(len(gaps), 5, "seen on its way")
         print(f"  seen {len(gaps)} times, half within {gaps[len(gaps) // 2] * 100:.0f} cm")  # e.g. "  seen 41 times, half within 4 cm"
-        self.assertLess(gaps[len(gaps) // 2], SAME_MOVING_M)
+        self.assertLess(gaps[len(gaps) // 2], within)
 
     def kick(self, kicker, watcher, number, *way):
         """One character kicks a can. The other game must show it moving, and lying in the same place after."""
@@ -232,6 +232,40 @@ class TogetherTest(LabTest):
         self.together(ana, bo)
         self.wait("bo has all three", 5, lambda: bo.now()["stamps"] == 3)
         self.assertEqual(len(self.assert_same_world(ana, bo)["stamps"]), 3)
+
+    def test_each_sees_how_the_other_gets_about(self):
+        """Flying faster than anybody could before, a glide on the jets, a rope and what it hangs on: the other game shows
+        the same, and somebody who flies past stays in the same world."""
+        ana, bo = self.start(("ana", ANA_AT), ("bo", "250,186.4,90"))
+        self.together(ana, bo)
+        session = bo.now()["session"]
+
+        print("1. ana flies off and back, fast")
+        before = len(bo.log())
+        self.both_do((ana, "press flight", "hold up", "wait 2.5", "loose up", "look 90 -14", "hold fast", "stick 0 1", "wait 3.5",
+                      "look -90 -14", "wait 4", "stick 0 0", "loose fast", "wait 0.5"), seconds=60)
+        far = [math.dist(line["place"], bo.now()["place"]) for line in ana.log()]
+        self.assertGreater(max(far), 95, "out of reach for a while")
+        self.assertEqual({line["session"] for line in bo.log()[before:]}, {session}, "one world all the while")
+        self.assertTrue(all("ana" in line["others"] for line in bo.log()[before:]), "and never out of sight")
+        self.check_seen(ana, bo, lambda line: line["place"], lambda line: line["others"].get("ana"), within=1.0)
+
+        print("2. ana goes from one move to the next, and bo sees each")
+        self.both_do((ana, "put 262 66 186.4", "wait 1.3", "press jetpack", "wait 0.8", "release jetpack",
+                      "press wingsuit", "wait 0.6", "press parachute", "wait 0.8", "look 90 -14", "wait 1", "look -90 -14", "until ground"),
+                     seconds=60)
+        numbers = {"fall": 1, "flight": 3, "jetpack": 4, "wingsuit": 5, "parachute": 6}
+        for move, number in numbers.items():
+            self.assertTrue(any(line["move"] == move for line in ana.log()), move)
+            self.assertTrue(any(line["seen"].get("ana", [0])[0] == number for line in bo.log()), "bo sees " + move)  # e.g. "bo sees fall"
+
+        print("3. the hook takes ana to the same edge in both")
+        self.both_do((ana, "put 237 3 183", "until ground", "look 0 -35", "wait 0.3", "press grapple", "wait 0.3", "release grapple", "wait 0.2"))
+        line = ana.now()
+        self.assertEqual(line["move"], "grapple")
+        self.wait("bo sees the hook", 5, lambda: any(at["seen"].get("ana", [0])[0] == 8 for at in bo.log()[-20:]))
+        held = [at["seen"]["ana"][1] for at in bo.log() if at["seen"].get("ana", [0])[0] == 8][-1]
+        self.assertLess(math.dist(held, line["hangs_on"]), 0.3, "on the same edge")
 
     def test_street_skates_are_seen(self):
         """Bo skates past ana, jumps, and tags a wall in passing. Ana's game shows all of it, and has the tag."""
