@@ -1,0 +1,45 @@
+{
+  "name": "ox", "paint": [0.36, 0.3, 0.2], "accent": [1.0, 0.5, 0.08],
+  "hull": {
+    "volumes": {
+      "chassis": {"side": [[4.0,0.62],[4.0,1.02],[-4.2,1.06],[-4.2,0.76]], "half": 0.46, "wells": false, "role": "dark"},
+      "cab": {"side": [[4.34,0.52],[4.42,0.95],[4.36,1.55],[4.02,2.86],[3.7,3.0],[2.5,3.0],[2.42,2.9],[2.42,1.12],[2.62,0.52]], "half": [[2.42,1.2],[4.0,1.2],[4.42,0.98]], "lean": [[0.52,0.0],[1.6,0.0],[3.0,0.12]]},
+      "load": {"side": [[2.2,1.2],[2.2,3.42],[-4.24,3.42],[-4.24,1.2]], "half": 1.23, "wells": false},
+      "guard": {"side": [[-1.42,1.0],[-1.55,1.16],[-4.05,1.16],[-4.2,1.0],[-4.2,0.9],[-4.05,1.06],[-1.6,1.06],[-1.42,0.9]], "half": 1.22, "inner": 0.5, "wells": false, "role": "dark", "solid": false}
+    },
+    "room": {"on": ["cab"], "side": [[4.14,1.12],[4.14,1.6],[3.88,2.76],[3.6,2.9],[2.54,2.9],[2.54,1.12]], "half": 1.1, "lean": [[1.6,0.0],[2.9,0.11]]},
+    "doors": {
+      "door": {"on": ["cab"], "outline": [[4.0,1.2],[4.06,1.6],[3.78,2.76],[2.86,2.84],[2.86,1.2]], "window": [[3.95,1.72],[3.72,2.64],[2.96,2.72],[2.96,1.72]]},
+      "gate": {"view": "rear", "mirror": true, "on": ["load"], "box": [0.02,1.3,1.14,3.32], "hinge": "out", "angle": 2.0, "shut": true}
+    },
+    "patches": {
+      "windscreen": {"kind": "glass", "view": "front", "on": ["cab"], "outline": [[-1.0,1.7],[1.0,1.7],[0.94,2.72],[-0.94,2.72]]},
+      "chin": {"kind": "trim.plate", "view": "front", "on": ["cab"], "box": [-1.18,0.56,1.18,0.9], "proud": 0.09, "depth": 0.06, "role": "armor"},
+      "grille": {"kind": "trim.vent", "view": "front", "on": ["cab"], "box": [-0.62,0.98,0.62,1.5], "slats": 6, "slat_role": "armor"},
+      "head": {"kind": "light.head", "view": "front", "on": ["cab"], "mirror": true, "box": [0.7,1.02,0.92,1.16]},
+      "head_top": {"kind": "light.head", "view": "front", "on": ["cab"], "mirror": true, "box": [0.7,1.24,0.92,1.38]},
+      "visor": {"kind": "light.strip", "view": "front", "on": ["cab"], "line": [[-0.86,2.82],[0.86,2.82]], "width": 0.03},
+      "ribs": {"kind": "trim.vent", "on": ["load"], "box": [2.04,1.34,-4.08,3.28], "slats": 22, "upright": true, "slat_role": "body", "role": "body", "recess": 0.04, "far": false},
+      "tail": {"kind": "light.tail", "view": "rear", "on": ["load"], "mirror": true, "box": [1.16,1.32,1.21,1.9]},
+      "marker_1": {"kind": "light.strip", "on": ["load"], "box": [1.98,1.23,1.8,1.27], "recess": 0, "proud": 0.006, "depth": 0.01},
+      "marker_2": {"kind": "light.strip", "on": ["load"], "box": [-0.9,1.23,-1.08,1.27], "recess": 0, "proud": 0.006, "depth": 0.01},
+      "marker_3": {"kind": "light.strip", "on": ["load"], "box": [-3.9,1.23,-4.08,1.27], "recess": 0, "proud": 0.006, "depth": 0.01},
+      "hazard": {"kind": "trim.plate", "on": ["cab"], "box": [2.8,0.6,2.46,1.1], "role": "hazard"}
+    }
+  },
+  "arch": {"gap": 0.09},
+  "axles": [{"y": 3.42, "radius": 0.5, "width": 0.3, "steer": true, "x": 1.02}, {"name": "drive", "y": -2.22, "radius": 0.5, "width": 0.26, "x": 1.06, "twin": true, "arch": false}, {"name": "rear", "y": -3.4, "radius": 0.5, "width": 0.26, "x": 1.06, "twin": true, "arch": false}],
+  "wheels": {"design": "steel", "spokes": 5, "rim_ratio": 0.56, "dish": 0.07, "lugs": 8},
+  "seats": [{"name": "driver", "role": "driver", "x": -0.62, "y": 3.2, "z": 1.14, "height": 1.05, "door": "door_L"}, {"name": "passenger", "x": 0.62, "y": 3.2, "z": 1.14, "height": 1.05, "door": "door_R"}],
+  "dash": {"y": 4.12, "z": 1.14, "height": 0.62, "half": 1.02, "depth": 0.36},
+  "gear": [
+    {"name": "tank", "shape": "cyl", "mirror": true, "at": [0.86,1.2,0.82], "axis": "y", "radius": 0.3, "length": 1.5, "sides": 10, "role": "armor"},
+    {"name": "locker", "mirror": true, "at": [0.88,-0.55,0.84], "size": [0.6,1.3,0.56], "chamfer": 0.03, "role": "armor"},
+    {"name": "stack", "shape": "tube", "mirror": true, "at": [1.02,2.3,1.0], "points": [[0,0,0],[0,0,2.5],[0.0,-0.14,2.64]], "radius": 0.07, "sides": 8, "role": "chrome"},
+    {"name": "roof_unit", "at": [0,3.0,3.14], "size": [1.4,0.8,0.3], "chamfer": 0.06, "role": "armor"},
+    {"name": "roof_lamp", "mirror": true, "at": [0.5,3.72,3.06], "size": [0.22,0.1,0.12], "chamfer": 0.02, "role": "light_head"},
+    {"name": "mirror", "mirror": true, "at": [1.36,3.95,2.1], "size": [0.14,0.1,0.55], "chamfer": 0.03},
+    {"name": "mirror_arm", "shape": "tube", "mirror": true, "at": [1.1,3.9,2.3], "points": [[0,0,0],[0.24,0.04,0]], "radius": 0.02},
+    {"name": "under_bar", "at": [0,-4.2,0.62], "size": [2.2,0.1,0.14], "chamfer": 0.02, "role": "hazard"}
+  ]
+}
