@@ -1,9 +1,7 @@
 class_name FriendoCity
-extends Node3D
+extends PlayPlace
 ## The city, made when the scene starts: city-gen lays it out on a worker thread, then this draws it and lets cars
 ## and people loose in it. Owns: the size and seed, the order things are made in, and how long each step took.
-
-signal finished
 
 ## City-gen runs streets a few metres past the edge of the ground with most seeds (at this size); 31, 14 and 7 stay on it.
 @export var city_seed := 31
@@ -16,6 +14,7 @@ const GROUND := Color(0.36, 0.42, 0.27)
 const SHORE := Color(0.55, 0.5, 0.38)
 const SEA_LEVEL := -1.5
 const FLY_SPEED := 14.0
+const SPAWN_M := 45.0  ## from the middle of the city
 
 var city: CityData
 var timings := {}  ## step -> milliseconds
@@ -46,6 +45,49 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	_end_planning()
+
+
+## Seed and size: another seed is another place.
+func place_name() -> String:
+	return "%d/%d" % [city_seed, city_size]  # 31/400
+
+
+## Every building's outline.
+func fingerprint() -> int:
+	var all := PackedVector2Array()
+	for building in city.buildings:
+		all.append_array(building.polygon)
+	return hash(all)
+
+
+## The whole ground.
+func bounds() -> AABB:
+	var area := city.heightmap_bounds
+	return AABB(Vector3(area.position.x, -20.0, area.position.y), Vector3(area.size.x, 200.0, area.size.y)).grow(20.0)
+
+
+## The height of the terrain or road there.
+func ground_at(spot: Vector2) -> float:
+	return city.get_height_at(spot)
+
+
+## Places on the sidewalks near the middle, in no order.
+func start_spots() -> Array[Vector3]:
+	var middle := city.city_bounds.get_center()
+	var out: Array[Vector3] = []
+	for strip: SidewalkStrip in city.sidewalks:
+		if not strip.is_corner and strip.curb_line.size() > 1 and strip.outer_line.size() > 1:
+			var spot := PathLine.new(strip.curb_line).at(4.0).lerp(PathLine.new(strip.outer_line).at(4.0), 0.4)
+			if spot.distance_to(middle) < SPAWN_M:
+				out.append(Vector3(spot.x, ground_at(spot), spot.y))
+	out.shuffle()
+	out.append(Vector3(middle.x, ground_at(middle), middle.y))
+	return out
+
+
+## The cans stand by the buildings of this seed.
+func put_out(cans: TrashCans) -> void:
+	cans.build(city, city_seed)
 
 
 func _end_planning() -> void:

@@ -69,7 +69,7 @@ static func is_fresh(place: Vector3, among: Array) -> bool:
 
 ## Puts the mark where a ray met a wall. False when it met none.
 func _stamp(hit: Dictionary, colour: int) -> bool:
-	if hit.is_empty() or not hit.collider is StaticBody3D or absf(hit.normal.y) > 0.5:
+	if hit.is_empty() or not hit.collider is StaticBody3D or hit.collider is AnimatableBody3D or absf(hit.normal.y) > 0.5:
 		return false
 	var data := NetWriter.new().u8(_KIND).vector3(hit.position).vector3(hit.normal).u8(posmod(colour, COLOURS.size())).bytes()
 	_changes.set_value(WorldChanges.new_key(), data)

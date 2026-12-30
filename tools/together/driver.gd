@@ -20,7 +20,7 @@ const LOG_MS := 100
 
 var is_over := false  ## for the film
 
-var _city: FriendoCity
+var _place: PlayPlace
 var _play: CityPlay
 var _path := ""
 var _next := 0  ## line of the file
@@ -34,10 +34,10 @@ var _home: Dictionary[int, Transform3D] = {}
 ## Waits for the city, then takes over the character.
 func _ready() -> void:
 	_path = KeyValueArgs.parse().get(&"script", "")
-	_city = get_child(0)
-	_play = _city.get_node(^"Play")
+	_place = get_child(0)
+	_play = _place.get_node(^"Play")
 	set_physics_process(false)
-	_city.finished.connect(_start, CONNECT_DEFERRED)
+	_place.finished.connect(_start, CONNECT_DEFERRED)
 
 
 ## The keys and the mouse no longer reach the character.
@@ -47,7 +47,7 @@ func _start() -> void:
 	for number in _play.cans.cans.size():
 		_home[number] = _play.cans.cans[number].global_transform
 	_say({"event": "ready", "physics": _play.physics_engine(),
-			"city": _fingerprint(), "cans": _home.values().map(func(place: Transform3D) -> Array: return _round(place.origin))})
+			"city": _place.fingerprint(), "cans": _home.values().map(func(place: Transform3D) -> Array: return _round(place.origin))})
 	set_physics_process(true)
 
 
@@ -170,7 +170,7 @@ func _log() -> void:
 			"looking": _play.world.is_looking(), "running": _play.world.is_processing()})
 
 
-## The whole changed world: stamps as they are drawn, cans as the physics has them.
+## The whole changed world: stamps as they are drawn, cans as the physics has them. In the Decks the jam's cars too.
 func _state() -> Dictionary:
 	var stamps := {}
 	for decal: Decal in _play.paint.find_children("*", "Decal", false, false):
@@ -184,15 +184,8 @@ func _state() -> Dictionary:
 			var turned := can.global_basis.get_rotation_quaternion()
 			cans[number] = {"place": _exact(can.global_position), "turned": [turned.x, turned.y, turned.z, turned.w],
 					"asleep": can.sleeping, "mover": _play.cans.loose.mover_of(number)}
-	return {"event": "state", "stamps": stamps, "cans": cans}
-
-
-## A number that differs when the city does: every building's outline.
-func _fingerprint() -> int:
-	var all := PackedVector2Array()
-	for building in _city.city.buildings:
-		all.append_array(building.polygon)
-	return hash(all)
+	var jam := (_place as DecksBlock).jam().map(_exact) if _place is DecksBlock else []
+	return {"event": "state", "stamps": stamps, "cans": cans, "t": _play.things.now(), "jam": jam}
 
 
 ## Level, without the height.

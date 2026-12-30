@@ -14,21 +14,29 @@ var walk_speed := 1.0
 
 
 func _init(skeleton: Skeleton3D) -> void:
-	var stock := BipedMoves.load_moves()
-	var walk: Dictionary = stock["walk"].duplicate(true)
+	var made := moves()
 	var reach := 0.0
 	var seconds := 0.0
-	for key: Dictionary in walk["keys"]:
+	for key: Dictionary in made[WALK]["keys"]:
 		seconds += key["t"]
 		for foot in ["foot_l", "foot_r"]:
-			if key.get(foot, {}).has("fwd"):
-				key[foot]["fwd"] *= STRIDE
-				reach = maxf(reach, absf(key[foot]["fwd"]))
-	library.add_animation(WALK, BipedMoves.build(skeleton, walk))
-	library.add_animation(IDLE, BipedMoves.build(skeleton, stock["idle"]))
+			reach = maxf(reach, absf(key.get(foot, {}).get("fwd", 0.0)))
+	library.add_animation(WALK, BipedMoves.build(skeleton, made[WALK]))
+	library.add_animation(IDLE, BipedMoves.build(skeleton, made[IDLE]))
 	var hip := skeleton.get_bone_global_rest(skeleton.find_bone("thigh_l")).origin
 	var ankle := skeleton.get_bone_global_rest(skeleton.find_bone("foot_l")).origin
 	walk_speed = 2.0 * reach * hip.distance_to(ankle) / seconds
+
+
+## The moves themselves by name, for a crowd that isn't posed bone by bone.
+static func moves() -> Dictionary:
+	var stock := BipedMoves.load_moves()
+	var walk: Dictionary = stock["walk"].duplicate(true)
+	for key: Dictionary in walk["keys"]:
+		for foot in ["foot_l", "foot_r"]:
+			if key.get(foot, {}).has("fwd"):
+				key[foot]["fwd"] *= STRIDE
+	return {WALK: walk, IDLE: stock["idle"]}
 
 
 ## A player on `skeleton` with these moves; many people can share them.

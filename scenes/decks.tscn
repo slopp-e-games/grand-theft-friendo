@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/decks/decks_block.gd" id="1_block"]
+[ext_resource type="Script" path="res://addons/edub_toolkit/dev/viewer/free_fly_camera.gd" id="2_camera"]
+[ext_resource type="Script" path="res://scripts/play/city_play.gd" id="3_play"]
+[ext_resource type="Shader" path="res://scripts/decks/shaders/night_sky.gdshader" id="4_sky"]
+
+[sub_resource type="FastNoiseLite" id="CloudNoise"]
+frequency = 0.012
+seed = 9
+
+[sub_resource type="NoiseTexture2D" id="Clouds"]
+seamless = true
+noise = SubResource("CloudNoise")
+
+[sub_resource type="ShaderMaterial" id="SkyMaterial"]
+shader = ExtResource("4_sky")
+shader_parameter/noise_map = SubResource("Clouds")
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMaterial")
+radiance_size = 2
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.5, 0.56, 1)
+ambient_light_energy = 0.42
+reflected_light_source = 2
+tonemap_mode = 3
+tonemap_exposure = 1.25
+tonemap_white = 6.0
+ssr_enabled = true
+ssr_max_steps = 48
+ssao_enabled = true
+ssao_intensity = 1.6
+glow_enabled = true
+glow_normalized = false
+glow_intensity = 0.7
+glow_bloom = 0.03
+glow_blend_mode = 0
+glow_hdr_threshold = 1.0
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.009
+volumetric_fog_albedo = Color(0.85, 0.88, 0.95, 1)
+volumetric_fog_emission = Color(0.05, 0.05, 0.055, 1)
+volumetric_fog_emission_energy = 0.4
+volumetric_fog_length = 160.0
+volumetric_fog_ambient_inject = 0.0
+volumetric_fog_sky_affect = 0.0
+fog_enabled = true
+fog_light_color = Color(0.27, 0.235, 0.22, 1)
+fog_density = 0.0021
+fog_sky_affect = 0.0
+
+[node name="Decks" type="Node3D"]
+script = ExtResource("1_block")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="SkyGlow" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.965926, -0.224144, 0.12941, 0, 0.5, 0.866025, -0.258819, -0.836516, 0.482963, 0, 60, 0)
+light_color = Color(0.5, 0.68, 1, 1)
+light_energy = 0.5
+light_volumetric_fog_energy = 0.7
+light_specular = 0.2
+shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 130.0
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 50)
+current = true
+far = 1600.0
+script = ExtResource("2_camera")
+
+[node name="Play" type="Node3D" parent="."]
+script = ExtResource("3_play")
+
+[node name="Loading" type="CanvasLayer" parent="."]
+
+[node name="Label" type="Label" parent="Loading"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 28
+text = "Building the Decks..."

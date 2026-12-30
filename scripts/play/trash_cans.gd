@@ -18,6 +18,10 @@ const DARK := Color(0.16, 0.18, 0.19)
 var loose: LooseThings
 var cans: Array[RigidBody3D] = []
 
+var _look := _mesh()
+var _shape := CylinderShape3D.new()
+var _grip := PhysicsMaterial.new()
+
 
 ## The cans' places are part of `changes`.
 func _init(changes: WorldChanges) -> void:
@@ -25,6 +29,10 @@ func _init(changes: WorldChanges) -> void:
 	kind.near_m = 40.0
 	kind.reach_m = 150.0
 	kind.max_speed = 40.0
+	_shape.height = HEIGHT
+	_shape.radius = TOP
+	_grip.friction = 0.6
+	_grip.bounce = 0.15
 	loose = LooseThings.new(kind, changes, FIRST_KEY)
 	add_child(loose)
 
@@ -33,13 +41,6 @@ func _init(changes: WorldChanges) -> void:
 func build(city: CityData, seed_value: int) -> void:
 	var random := RandomNumberGenerator.new()
 	random.seed = seed_value
-	var mesh := _mesh()
-	var shape := CylinderShape3D.new()
-	shape.height = HEIGHT
-	shape.radius = TOP
-	var grip := PhysicsMaterial.new()
-	grip.friction = 0.6
-	grip.bounce = 0.15
 	for strip: SidewalkStrip in city.sidewalks:
 		if strip.is_corner or strip.outer_line.size() < 2 or strip.curb_line.size() < 2:
 			continue
@@ -49,8 +50,16 @@ func build(city: CityData, seed_value: int) -> void:
 		while along < outer.length - 2.0 and cans.size() < MOST:
 			var at := outer.at(along)
 			at += at.direction_to(curb.at(along / outer.length * curb.length)) * FROM_WALL
-			_add(at, city.get_height_at(at), random.randf() * TAU, mesh, shape, grip)
+			_add(Vector3(at.x, city.get_height_at(at), at.y), random.randf() * TAU)
 			along += SPACING * random.randf_range(0.8, 1.3)
+
+
+## Puts cans at these places, on whatever ground is there.
+func build_at(spots: Array[Vector3], seed_value: int) -> void:
+	var random := RandomNumberGenerator.new()
+	random.seed = seed_value
+	for spot in spots:
+		_add(spot, random.randf() * TAU)
 
 
 ## Whether a change to a can that somebody asks for is one that can happen in this city.
@@ -61,8 +70,8 @@ func is_possible(key: int, data: PackedByteArray, bounds: AABB) -> bool:
 
 
 ## One can, standing square on the ground that is under `at`, so that it doesn't stir by itself.
-func _add(at: Vector2, height: float, turned: float, mesh: Mesh, shape: Shape3D, grip: PhysicsMaterial) -> void:
-	var over := Vector3(at.x, height + 1.5, at.y)
+func _add(at: Vector3, turned: float) -> void:
+	var over := at + Vector3.UP * 1.5
 	var ray := PhysicsRayQueryParameters3D.create(over, over + Vector3.DOWN * 3.0, 1)
 	var ground := get_world_3d().direct_space_state.intersect_ray(ray)
 	if ground.is_empty() or ground.normal.y < 0.97:
@@ -71,16 +80,16 @@ func _add(at: Vector2, height: float, turned: float, mesh: Mesh, shape: Shape3D,
 	var can := RigidBody3D.new()
 	can.name = "Can%d" % cans.size()  # Can17
 	can.mass = MASS
-	can.physics_material_override = grip
+	can.physics_material_override = _grip
 	can.angular_damp = 0.8
 	can.linear_damp = 0.1
 	can.set_meta(WorldInteraction.MATERIAL_META, &"metal")
 	can.transform = Transform3D(Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3.UP, turned), ground.position + up * HEIGHT / 2.0)
 	var solid := CollisionShape3D.new()
-	solid.shape = shape
+	solid.shape = _shape
 	can.add_child(solid)
 	var shown := MeshInstance3D.new()
-	shown.mesh = mesh
+	shown.mesh = _look
 	can.add_child(shown)
 	can.add_child(ImpactReporter.new())
 	add_child(can)

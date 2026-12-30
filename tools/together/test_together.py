@@ -58,13 +58,13 @@ class ListeningLab(Lab):
 class Player:
     """One copy of the game and the file that tells its character what to do."""
 
-    def __init__(self, lab, folder, name, at, *arguments):
-        """Starts the game."""
+    def __init__(self, lab, folder, name, at, *arguments, scene="play"):
+        """Starts the game, in the city or with `scene="play_decks"` in the Decks."""
         self.script = pathlib.Path(folder) / f"{name}.txt"  # e.g. "ana.txt"
         self.script.write_text("")
         self.lines = 0
         self.machine = lab.add(name, [
-            GODOT, "--headless", "--path", str(PROJECT), "res://tools/together/play.tscn", "--",
+            GODOT, "--headless", "--path", str(PROJECT), f"res://tools/together/{scene}.tscn", "--",  # e.g. "res://tools/together/play.tscn"
             f"script={self.script}", f"name={name}", f"at={at}", *arguments])  # e.g. "name=ana", "at=237,188.9,180"
 
     def do(self, *lines):
@@ -102,9 +102,9 @@ class TogetherTest(LabTest):
         self.addCleanup(folder.cleanup)
         self.folder = folder.name
 
-    def start(self, *players):
+    def start(self, *players, scene="play"):
         """Starts copies of the game, and waits until each has its city and says that it is the same one."""
-        out = [Player(self.lab, self.folder, *player) for player in players]
+        out = [Player(self.lab, self.folder, *player, scene=scene) for player in players]
         self.wait("the cities stand", 60, lambda: all(last(p.machine, "ready") and p.now() for p in out))
         for player in out:
             ready = last(player.machine, "ready")
@@ -247,6 +247,26 @@ class TogetherTest(LabTest):
         self.check_seen(bo, ana, lambda line: line["place"], lambda line: line["others"].get("bo"))
         self.assertTrue(any(line.get("sprayed") for line in bo.machine.lines), "a wall in passing")
         self.wait("ana has the tag", 5, lambda: ana.now()["stamps"] == 1)
+
+    def test_the_decks_on_two_levels(self):
+        """One in the old street, one on the deck above: the same block, paint and cans for both, and the jam's cars
+        in the same places."""
+        ana, bo = self.start(("ana", "7.6,32,90"), ("bo", "-7.9,24,0,14.15"), scene="play_decks")
+        self.together(ana, bo)
+        self.both_do((ana, "spray"), (bo, "walk -7.9 20"))
+        self.assertTrue(last(ana.machine, "done")["sprayed"])
+        self.wait("bo has the stamp", 5, lambda: bo.now()["stamps"] == 1)
+        self.assertAlmostEqual(ana.now()["others"]["bo"][1], 14.15, delta=0.1)
+        self.assertAlmostEqual(bo.now()["others"]["ana"][1], 0.15, delta=0.1)
+        self.assert_same_world(ana, bo)
+        here, there = self.world(ana), self.world(bo)
+        self.assertGreater(len(here["jam"]), 50)
+        # A car does 2.4 m/s at most, and the two were asked a moment apart.
+        room = 0.3 + 2.4 * abs(here["t"] - there["t"]) / 1000.0
+        far = sorted(math.dist(a, b) for a, b in zip(here["jam"], there["jam"]))
+        print(f"  {len(far)} cars, asked {abs(here['t'] - there['t'])} ms apart, the furthest {far[-4]:.2f} m off")  # e.g. "  87 cars, asked 120 ms apart, the furthest 0.05 m off"
+        # One a lane may be on its way from the end of the line back to the start.
+        self.assertLess(far[-4], room)
 
     def sockets(self, player):
         """How many UDP sockets are open on a player's machine."""

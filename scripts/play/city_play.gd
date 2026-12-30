@@ -1,11 +1,12 @@
 class_name CityPlay
 extends Node3D
-## Someone to play as, and the others in the city. When the city stands, a character steps onto a sidewalk near its
-## middle; whoever plays in the same city on the same network and comes near is in the same world from then on,
+## Someone to play as, and the others in the same place (`PlayPlace`: the city, or the Decks' block). When it stands,
+## a character steps onto a sidewalk near its middle; whoever plays in the same city on the same network and comes near is in the same world from then on,
 ## without anybody joining anything, until they are far apart again. Owns: which parts there are and how they are
 ## wired. Being online is a setting, on unless the player turns it off (Esc, Network).
 ##
-## For one run, after `--`: `online=false`, `view=fly` for the flying camera, `name=Ana`, `at=X,Z` or `at=X,Z,DEGREES`,
+## For one run, after `--`: `online=false`, `view=fly` for the flying camera, `name=Ana`, `at=X,Z` or `at=X,Z,DEGREES`
+## (with a height, `at=X,Z,DEGREES,Y`),
 ## `look=2` for which of the people to be, `colour=0` for the paint.
 
 const ONLINE := &"network.online"
@@ -15,7 +16,7 @@ const MEET_M := 50.0
 const PART_M := 90.0
 const PART_AFTER_S := 8.0  ## beyond that for so long, so that flying past is one meeting and not one on every pass
 const STEP_M := 1.0  ## walked before the others on the network hear of it
-const SPAWN_M := 45.0  ## from the middle of the city
+const PLACES: Dictionary[String, String] = {"the city": "res://scenes/city.tscn", "the Decks": "res://scenes/decks.tscn"}
 
 var world := OpenWorld.new()
 var changes := WorldChanges.new(world)
@@ -37,20 +38,19 @@ var _bounds := AABB()
 var _menu: DefaultPauseMenu
 var _here := Label.new()
 
-@onready var _city: FriendoCity = get_parent()
+@onready var _place: PlayPlace = get_parent()
 @onready var _fly: FreeFlyCamera = $"../Camera"
 
 
-## Waits for the city.
+## Waits for the place to stand.
 func _ready() -> void:
 	set_physics_process(false)
-	_city.finished.connect(_start)
+	_place.finished.connect(_start)
 
 
 ## Puts everything in place, the network last.
 func _start() -> void:
-	var area := _city.city.heightmap_bounds
-	_bounds = AABB(Vector3(area.position.x, -20.0, area.position.y), Vector3(area.size.x, 200.0, area.size.y)).grow(20.0)
+	_bounds = _place.bounds()
 	_look = int(KeyValueArgs.number(_args, &"look", randi() % _looks.count()))
 	_colour = int(KeyValueArgs.number(_args, &"colour", randi() % SprayPaint.COLOURS.size()))
 	others = OtherPlayers.new(_looks, traversal.moves())
@@ -62,7 +62,7 @@ func _start() -> void:
 	EventBus.subscribe(NetPlayerJoined, _on_roster_changed)
 	EventBus.subscribe(NetPlayerLeft, _on_roster_changed)
 	EventBus.subscribe(SettingChanged, _on_setting_changed)
-	world.game = "friendo/%d/%d/%d" % [NETWORK_VERSION, _city.city_seed, _city.city_size]  # friendo/1/31/400
+	world.game = "friendo/%d/%s" % [NETWORK_VERSION, _place.place_name()]  # friendo/1/31/400
 	world.player_name = _args.get(&"name", "Player %d" % (randi() % 900 + 100))  # Player 412
 	changes.check = _is_possible
 	nearby.meet_m = MEET_M
@@ -70,7 +70,7 @@ func _start() -> void:
 	nearby.part_after_s = PART_AFTER_S
 	add_child(world)
 	add_child(cans)
-	cans.build(_city.city, _city.city_seed)
+	_place.put_out(cans)
 	_add_menu()
 	_keys.spray.just_triggered.connect(spray)
 	_keys.kick.just_triggered.connect(kick)
@@ -137,7 +137,7 @@ func change_view() -> void:
 # --- Setting up ---
 
 
-## A place on a sidewalk near the middle of the city, or where the run was told.
+## A place on a sidewalk near the middle, or where the run was told.
 func _step_onto_the_street() -> void:
 	walker.disable_mode = CollisionObject3D.DISABLE_MODE_KEEP_ACTIVE
 	_fly.enabled = false
@@ -146,26 +146,17 @@ func _step_onto_the_street() -> void:
 	_looks.dress(walker.figure, _look)
 	if _args.has(&"at"):
 		var spot := (_args[&"at"] as String).split_floats(",")
-		_stand(Vector2(spot[0], spot[1]))
+		_stand(Vector3(spot[0], spot[3] if spot.size() > 3 else _place.ground_at(Vector2(spot[0], spot[1])), spot[1]))
 		walker.face(Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(spot[2]) if spot.size() > 2 else 0.0))
 		return
-	var middle := _city.city.city_bounds.get_center()
-	var spots: Array[Vector2] = []
-	for strip: SidewalkStrip in _city.city.sidewalks:
-		if not strip.is_corner and strip.curb_line.size() > 1 and strip.outer_line.size() > 1:
-			var spot := PathLine.new(strip.curb_line).at(4.0).lerp(PathLine.new(strip.outer_line).at(4.0), 0.4)
-			if spot.distance_to(middle) < SPAWN_M:
-				spots.append(spot)
-	spots.shuffle()
-	for spot in spots:
+	for spot in _place.start_spots():
 		if _stand(spot):
 			return
-	_stand(middle)
 
 
 ## Stands the character on the ground there. False where there is no room.
-func _stand(spot: Vector2) -> bool:
-	return walker.stand_at(Vector3(spot.x, _city.city.get_height_at(spot) + 0.2, spot.y), 1.0)
+func _stand(spot: Vector3) -> bool:
+	return walker.stand_at(spot + Vector3.UP * 0.2, 1.0)
 
 
 ## The toolkit's Esc menu, with a tab for being online.
@@ -186,6 +177,26 @@ func _add_menu() -> void:
 	box.add_child(binding)
 	binding.bind_toggle(toggle, ONLINE)
 	_menu.menu.register_tab("Network", box)
+	_menu.menu.register_tab("Place", _places())
+
+
+## A button for every other place to walk around in.
+func _places() -> Control:
+	var box := VBoxContainer.new()
+	for title in PLACES:
+		if PLACES[title] == _place.scene_file_path:
+			continue
+		var button := Button.new()
+		button.text = "Go to %s" % title  # Go to the Decks
+		button.pressed.connect(go_to.bind(PLACES[title]))
+		box.add_child(button)
+	return box
+
+
+## Leaves this place for another. Whoever was in our world has left it; the menu goes first, so nothing stays paused.
+func go_to(scene: String) -> void:
+	_menu.router.close_menu()
+	get_tree().change_scene_to_file(scene)
 
 
 ## One line in the corner: who is in this world.
@@ -214,6 +225,7 @@ func _on_session_changed(event: OpenWorldSessionChanged) -> void:
 	others.tell(walker, _look, traversal.state)
 	cans.loose.things = things
 	nearby.things = things
+	_place.set_clock(event.session.clock.now() / 1000.0)
 	_write_who_is_here()
 
 

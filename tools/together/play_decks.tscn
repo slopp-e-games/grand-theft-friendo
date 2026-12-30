@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://tools/together/driver.gd" id="1_driver"]
+[ext_resource type="PackedScene" path="res://scenes/decks.tscn" id="2_decks"]
+
+[node name="Together" type="Node"]
+script = ExtResource("1_driver")
+
+[node name="Decks" parent="." instance=ExtResource("2_decks")]

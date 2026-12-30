@@ -11,7 +11,7 @@ git submodule update --init lib/edub-toolkit lib/city-gen
 bash lib/edub-toolkit/addons/edub_toolkit/sh/link-addons.sh
 ```
 
-Then open the project in Godot 4.8. The first time it opens, the editor builds the cars from their scripts, which takes some minutes and needs Blender 5.3.1 or Docker (`docker-compose.yml` holds the version). Press Play for the city, `scenes/city.tscn`. `scenes/car_street.tscn` shows the cars on their own, at night: fly around with the right mouse button and W A S D.
+Then open the project in Godot 4.8. The first time it opens, the editor builds the cars from their scripts, which takes some minutes and needs Blender 5.3.1 or Docker (`docker-compose.yml` holds the version). Press Play for the city, `scenes/city.tscn`; `scenes/decks.tscn` is the first block of the Decks, and Esc, **Place** goes from one to the other. `scenes/car_street.tscn` shows the cars on their own, at night: fly around with the right mouse button and W A S D.
 
 | Keys | |
 |---|---|
@@ -27,7 +27,7 @@ Then open the project in Godot 4.8. The first time it opens, the editor builds t
 | Z | street skates, on and off: W A S D steers, Shift uses a can of paint as a boost, F tags the wall you go past |
 | E in the air on skates | a trick, picked by W A S D: land it for speed, or stumble |
 | V | fly over the city, and back: right mouse button to look, W A S D, E and Q for up and down |
-| Esc | settings, every key, and Network |
+| Esc | settings, every key, Network, and Place |
 
 `scenes/skate_yard.tscn` is a yard to try the skates in (F6 in the editor): rails, walls, a deck, and a loop through all of it. What they're after and why: [street skates](docs/street-skates.md).
 
@@ -53,11 +53,11 @@ Start the game on two computers on the same network, or twice on one. That is al
 - **What you share:** each other's characters, the paint on the walls, and the trash cans, which the engine's Jolt physics moves on one of the computers while the others show it.
 - **When you meet** the two worlds are added together: you see what they did before, and they see what you did. If you both moved the same can, the one whose world it became decides.
 - **When you part** each of you keeps everything you had in common, because you both saw it.
-- **Not shared yet:** the cars and the people of the city. Each computer moves its own.
+- **Not shared yet:** the cars and the people of the city. Each computer moves its own. Those of the Decks are the same on every computer.
 
 It is on unless you turn it off (Esc, **Network**), and then the game opens no port and sends nothing. It never goes further than your own network. Windows may ask whether to let the game through its firewall: say yes for private networks.
 
-For one run, after `--`: `online=false`, `view=fly`, `name=Ana`, `at=X,Z`. The networking itself is the toolkit's [multiplayer](lib/edub-toolkit/addons/edub_toolkit/multiplayer/README.md).
+For one run, after `--`: `online=false`, `view=fly`, `name=Ana`, `at=X,Z` or, where levels lie above each other, `at=X,Z,DEGREES,HEIGHT`. The networking itself is the toolkit's [multiplayer](lib/edub-toolkit/addons/edub_toolkit/multiplayer/README.md).
 
 ### Test it
 
@@ -65,7 +65,7 @@ For one run, after `--`: `online=false`, `view=fly`, `name=Ana`, `at=X,Z`. The n
 GODOT=/path/to/godot python3 tools/together/test_together.py
 ```
 
-Needs Linux, `ip`, and root or user namespaces. It starts two copies of the game as two pretend computers, walks their characters by script, and compares what the two games have in their worlds: paint and a can from before they met, each other's characters, cans that either of them kicks, and what is left when they part. It fails when a can at rest is more than 1 cm or 1 degree off. A second test checks that switched off means silent. `tools/together/film.py` films the same thing from the second player's view.
+Needs Linux, `ip`, and root or user namespaces. It starts two copies of the game as two pretend computers, walks their characters by script, and compares what the two games have in their worlds: paint and a can from before they met, each other's characters, cans that either of them kicks, and what is left when they part. It fails when a can at rest is more than 1 cm or 1 degree off. A second test checks that switched off means silent, and a third meets on two levels of the Decks. `-k decks` runs only that one. `tools/together/film.py` films the same thing from the second player's view.
 
 ## What is where
 
@@ -77,6 +77,8 @@ Needs Linux, `ip`, and root or user namespaces. It starts two copies of the game
 | `export_presets.cfg`, `.etk/release.d/`, `tools/release/` | How the Windows game is built |
 | `CREDITS.md` | What the game ships that someone else made |
 | `scenes/city.tscn`, `scripts/city/` | The city: city-gen lays it out when the game starts, and this draws it and drives the cars |
+| `scenes/decks.tscn`, `scripts/decks/` | The first block of the Decks (below) |
+| `tools/decks/` | Its walking test and its film |
 | `scripts/play/` | The player: the character, spray paint, trash cans, the other players, and how they are wired (`city_play.gd`) |
 | `scripts/play/skates/` | The street skates: how they move, what there is to grind (`rail_line.gd`), the practice yard |
 | `tests/unit/` | Tests of the skates, run with GUT |
@@ -98,7 +100,7 @@ It is made fresh each time the game starts, in two to three seconds. `city_seed`
 
 ### Cars
 
-Ten, made for a city built on top of an older one. How often each is met on which level is in `scripts/traffic_cars.gd`; today's city has one level, so it mixes the old streets and the deck.
+Ten, made for a city built on top of an older one. How often each is met on which level is in `scripts/traffic_cars.gd`; today's city has one level, so it mixes the old streets and the deck, and the Decks have all three.
 
 | Car | What it is | At home |
 |---|---|---|
@@ -129,6 +131,20 @@ Each file in `config/characters/` describes one person for the toolkit's MakeHum
 bash addons/edub_toolkit/sh/blender.sh addons/edub_toolkit/blender/mh_human.py assets/models/people config/characters/*.json
 ```
 
+## The Decks
+
+A block of the city to come, on three levels: an old street with shops and a jam, a city street on a deck 14 m above it, and a fast road 14 m above that. The Coil, a spiral road, joins all three; stairs in the alley go up to the deck, and a stair tower goes on to the fast road. Everything is built from code when the scene starts, in about three seconds. All sizes are in `scripts/decks/decks_plan.gd` and are proposals until a car has driven them.
+
+- **Its cars and its crowd are the same for everybody:** where each one is follows from the clock that a session shares, so nothing is sent. The cars of the jam are solid; the people are not.
+- **Surfaces** are named in one place, `scripts/decks/decks_materials.gd`, for the toolkit's own to go in later.
+- **Heavy for a small graphics card:** about 590 lamps and 780 draw calls in view. The frame rate has not been measured on a real one.
+
+```bash
+godot --headless --fixed-fps 60 --script res://tools/decks/test_walk.gd -- online=false    # walks all seven ways between the levels
+godot --headless --script res://tools/decks/test_places.gd -- online=false                 # from the city to the Decks and back
+bash tools/decks/film.sh                                                                   # films it; needs ffmpeg and a display
+```
+
 ## Not here yet
 
-Cars to drive, traffic and people that are the same for everybody, building interiors, sounds, and a city that grows as you travel. When two worlds meet, things snap into place. Cars and people pass through each other now and then at tight corners, and through the player.
+Cars to drive, traffic and people that are the same for everybody in the city, building interiors, sounds, and a city that grows as you travel. When two worlds meet, things snap into place. Cars and people pass through each other now and then at tight corners, and through the player.
