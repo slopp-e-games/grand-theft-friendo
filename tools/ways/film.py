@@ -55,6 +55,9 @@ PARTS = {
         "stick 0 0", "wait 0.8"]),
 }
 
+# Seconds left out at the start: the roofs of the Decks are drawn 1.1 m above their solid top, so the camera and feet dip into them.
+SKIP = {"base": 3.2}
+
 
 def film(name, out):
     """Records one part."""
@@ -82,7 +85,7 @@ def main():
     if names != list(PARTS):
         return
     listed = out / "parts.txt"
-    listed.write_text("".join(f"file '{path}'\n" for path in films))  # e.g. "file '/tmp/film/swing/film.mp4'"
+    listed.write_text("".join(f"file '{path}'\ninpoint {SKIP.get(path.parent.name, 0)}\n" for path in films))  # e.g. "file '/tmp/film/swing/film.mp4'"
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(listed), "-an", "-c:v", "libx264",
                     "-crf", "21", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out / "ways.mp4")], check=True)
     print(out / "ways.mp4")
