@@ -75,9 +75,10 @@ func start(city: CityData, claims: StreetClaims, count: int, seed_value: int) ->
 		return lane.length >= MIN_START_LANE and not city.movements_from_lane(lane.id).is_empty())
 	if lanes.is_empty():
 		return
-	var names := scenes.keys()
+	# This city has one kind of street, so it gets the traffic of both of the new one's lower levels.
+	var often := TrafficCars.DECK_STREETS.merged(TrafficCars.OLD_STREETS)
 	for i in count:
-		var preset: String = names[i % names.size()]
+		var preset := TrafficCars.pick(scenes, often, _random)
 		var car := Car.new()
 		var added := TrafficCars.add(scenes[preset], preset, self, _random)
 		car.node = added["car"]
