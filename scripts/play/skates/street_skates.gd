@@ -20,6 +20,9 @@ const SLOPE_SHARE := 0.6
 const VIEW_RATE := 1.5
 const VIEW_AFTER := 1.1
 const VIEW_FROM := 4.0
+## On a rail it looks at the rail this many metres ahead, and faster, or it would hang back in a bend.
+const VIEW_AHEAD := 8.0
+const VIEW_RATE_ON_RAIL := 4.0
 const TAG_SECONDS := 0.45
 
 ## Whether they are on the feet, also while another move has the body.
@@ -164,11 +167,18 @@ func _turn_view(delta: float) -> void:
 		_view_free = VIEW_AFTER
 	_view_free -= delta
 	if _view_free <= 0.0 and motion.speed > VIEW_FROM:
-		var goal := atan2(-motion.heading.x, -motion.heading.z)
+		var ahead := motion.heading
+		var rate := VIEW_RATE
+		if motion.on == SkateMotion.On.RAIL:
+			var there := motion.rail.rail.at(motion.rail.along + motion.rail.heading * VIEW_AHEAD) - walker.global_position
+			if Vector2(there.x, there.z).length() > 2.0:
+				ahead = there
+			rate = VIEW_RATE_ON_RAIL
+		var goal := atan2(-ahead.x, -ahead.z)
 		var off := angle_difference(walker.view_yaw(), goal)
 		# Coming at the camera it stays, or it would spin round.
 		if absf(off) < deg_to_rad(130.0):
-			walker.turn_view(Vector2(-off * (1.0 - exp(-VIEW_RATE * delta)), 0.0))
+			walker.turn_view(Vector2(-off * (1.0 - exp(-rate * delta)), 0.0))
 	_view_was = walker.view_yaw()
 
 

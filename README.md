@@ -29,7 +29,7 @@ Then open the project in Godot 4.8. The first time it opens, the editor builds t
 | V | fly over the city, and back: right mouse button to look, W A S D, E and Q for up and down |
 | Esc | settings, every key, Network, and Place |
 
-`scenes/skate_yard.tscn` is a yard to try the skates in (F6 in the editor): rails, walls, a deck, and a loop through all of it. What they're after and why: [street skates](docs/street-skates.md).
+`scenes/skate_yard.tscn` is a yard to try the skates in (F6 in the editor): rails, walls, a deck, and a loop through all of it. In the Decks the edge of the opening, the spiral's walls and the fast road's can be ground on, in the city the handrails along some curbs. What they're after and why: [street skates](docs/street-skates.md).
 
 A gamepad works too; the Esc menu lists its buttons.
 
@@ -82,7 +82,7 @@ Needs Linux, `ip`, and root or user namespaces. It starts two copies of the game
 | `scripts/play/` | The player: the character, spray paint, trash cans, the other players, and how they are wired (`city_play.gd`) |
 | `scripts/play/skates/` | The street skates: how they move, what there is to grind (`rail_line.gd`), the practice yard |
 | `tests/unit/` | Tests of the skates, run with GUT |
-| `tools/skates/` | A scripted run through the yard, and its film |
+| `tools/skates/` | A scripted loop through the yard, and the film of a run through the Decks (`film.sh`) |
 | `tools/together/` | The test and the film of two games meeting |
 | `scripts/people/` | The people: MakeHuman characters and box figures on the toolkit's skeleton, where they walk and how they move |
 | `config/characters/` | What the MakeHuman people look like |
