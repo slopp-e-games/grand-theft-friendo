@@ -60,6 +60,6 @@ The tricks: no direction is a grab, left and right are spins, forward and back a
 
 ### Not in it
 
-- **The hoverboard.** Its slot is open, and it waits for Surfer's code. Rails, walls, links, tags and boost are kept apart from the skates, so a board can use them. The board is one more entry in the same list of ways to get about.
+- **The hoverboard** is a way of its own, on the same rails and tags: [hoverboard](hoverboard.md).
 - **Police or rivals.** In the original, tagging is what brings trouble. There is nobody to bring yet.
 - **Sound.** The moves raise the events that sounds hang on; the game has no sounds yet.

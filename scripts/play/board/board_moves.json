@@ -1,0 +1,38 @@
+{
+	"board_ride": {"flow": true, "keys": [
+		{"t": 0.9, "stance": {"turn": 80}, "pelvis": {"drop": 0.16, "lean": 6}, "waist": {"turn": -26, "lean": 12}, "head": {"turn": -58, "nod": 0}, "foot_l": {"side": 0.3, "fwd": 0.0, "yaw": 14}, "foot_r": {"side": 0.26, "fwd": 0.0, "yaw": 6}, "l": {"arm": [0.75, -0.6, 0.2], "fore": [0.6, -0.3, 0.6]}, "r": {"arm": [0.7, -0.7, -0.1], "fore": [0.55, -0.55, 0.45]}},
+		{"t": 0.9, "pelvis": {"drop": 0.19, "lean": 8}, "waist": {"turn": -30}, "l": {"arm": [0.8, -0.52, 0.2], "fore": [0.62, -0.18, 0.6]}, "r": {"arm": [0.75, -0.62, -0.12], "fore": [0.6, -0.42, 0.45]}}
+	]},
+	"board_fast": {"flow": true, "keys": [
+		{"t": 0.4, "stance": {"turn": 76}, "pelvis": {"drop": 0.38, "lean": 18, "tilt": 6}, "waist": {"turn": -34, "lean": 26}, "head": {"turn": -60, "nod": -6}, "foot_l": {"side": 0.4, "fwd": 0.0, "yaw": 20}, "foot_r": {"side": 0.3, "fwd": 0.0, "yaw": 0}, "l": {"arm": [0.55, -0.75, 0.35], "fore": [0.3, -0.7, 0.6]}, "r": {"arm": [0.85, 0.15, -0.45], "fore": [0.8, 0.35, -0.4]}},
+		{"t": 0.4, "pelvis": {"drop": 0.41}, "r": {"arm": [0.86, 0.24, -0.4], "fore": [0.78, 0.46, -0.35]}}
+	]},
+	"board_low": {"flow": true, "keys": [
+		{"t": 0.25, "stance": {"turn": 80}, "pelvis": {"drop": 0.52, "lean": 22}, "waist": {"turn": -20, "lean": 30}, "head": {"turn": -52, "nod": -18}, "foot_l": {"side": 0.36, "fwd": 0.0, "yaw": 22}, "foot_r": {"side": 0.32, "fwd": 0.0, "yaw": 10}, "l": {"arm": [0.35, -0.9, 0.25], "fore": [0.1, -0.95, 0.2]}, "r": {"arm": [0.9, 0.25, -0.25], "fore": [0.8, 0.5, -0.2]}},
+		{"t": 0.25, "pelvis": {"drop": 0.55}, "r": {"arm": [0.88, 0.32, -0.25], "fore": [0.76, 0.58, -0.2]}}
+	]},
+	"board_air": {"flow": true, "keys": [
+		{"t": 0.4, "stance": {"turn": 78}, "pelvis": {"lean": 10}, "waist": {"turn": -24, "lean": 14}, "head": {"turn": -52, "nod": 6}, "foot_l": {"side": 0.3, "fwd": 0.0, "up": 0.26, "yaw": 14}, "foot_r": {"side": 0.26, "fwd": 0.0, "up": 0.26, "yaw": 6}, "l": {"arm": [0.9, 0.3, 0.1], "fore": [0.8, 0.55, 0.2]}, "r": {"arm": [0.9, 0.2, -0.2], "fore": [0.75, 0.6, -0.1]}},
+		{"t": 0.4, "l": {"arm": [0.88, 0.42, 0.1], "fore": [0.74, 0.66, 0.2]}, "r": {"arm": [0.9, 0.08, -0.2], "fore": [0.8, 0.48, -0.1]}}
+	]},
+	"board_grab": {"flow": true, "keys": [
+		{"t": 0.4, "stance": {"turn": 80}, "pelvis": {"lean": 30}, "waist": {"turn": -8, "lean": 38}, "head": {"turn": -50, "nod": -20}, "foot_l": {"side": 0.3, "fwd": 0.06, "up": 0.5, "yaw": 12}, "foot_r": {"side": 0.26, "fwd": 0.06, "up": 0.5, "yaw": 8}, "l": {"arm": [0.75, 0.62, 0.0], "fore": [0.6, 0.8, 0.0]}, "r": {"arm": [0.15, -0.9, 0.4], "fore": [0.0, -1.0, 0.1]}},
+		{"t": 0.4, "l": {"arm": [0.68, 0.72, 0.0], "fore": [0.5, 0.86, 0.0]}}
+	]},
+	"board_wall": {"flow": true, "keys": [
+		{"t": 0.35, "stance": {"turn": 78}, "pelvis": {"drop": 0.34, "lean": 16}, "waist": {"turn": -30, "lean": 22}, "head": {"turn": -58, "nod": -8}, "foot_l": {"side": 0.36, "fwd": 0.0, "yaw": 18}, "foot_r": {"side": 0.3, "fwd": 0.0, "yaw": 4}, "l": {"arm": [0.8, -0.5, 0.3], "fore": [0.7, -0.6, 0.2]}, "r": {"arm": [0.8, 0.5, -0.2], "fore": [0.6, 0.78, -0.1]}},
+		{"t": 0.35, "pelvis": {"drop": 0.37}, "r": {"arm": [0.76, 0.58, -0.2], "fore": [0.55, 0.82, -0.1]}}
+	]},
+	"board_slam": {"flow": true, "keys": [
+		{"t": 0.2, "stance": {"turn": 80}, "pelvis": {"lean": 14}, "waist": {"turn": -20, "lean": 24}, "head": {"turn": -30, "nod": 22}, "foot_l": {"side": 0.32, "fwd": 0.0, "up": 0.42, "yaw": 16}, "foot_r": {"side": 0.3, "fwd": 0.0, "up": 0.42, "yaw": 10}, "l": {"arm": [0.4, 0.9, 0.1], "fore": [-0.2, 0.95, 0.2]}, "r": {"arm": [0.4, 0.9, 0.1], "fore": [-0.2, 0.95, 0.2]}},
+		{"t": 0.2, "foot_l": {"up": 0.45}, "foot_r": {"up": 0.45}}
+	]},
+	"board_brake": {"flow": true, "keys": [
+		{"t": 0.3, "stance": {"turn": 84}, "pelvis": {"drop": 0.3, "lean": 6, "tilt": -16, "side": -0.12}, "waist": {"turn": -26, "lean": 12, "tilt": -6}, "head": {"turn": -58, "nod": 4}, "foot_l": {"side": 0.4, "fwd": 0.0, "yaw": 14}, "foot_r": {"side": 0.2, "fwd": 0.0, "yaw": 6}, "arms": {"arm": [0.95, 0.05, 0.1], "fore": [0.85, 0.35, 0.2]}},
+		{"t": 0.3, "pelvis": {"drop": 0.33}}
+	]},
+	"board_wobble": {"flow": true, "keys": [
+		{"t": 0.13, "stance": {"turn": 80}, "pelvis": {"drop": 0.22, "lean": 26, "tilt": 10}, "waist": {"turn": -10, "lean": 16, "tilt": 12}, "head": {"turn": -40, "nod": 10}, "foot_l": {"side": 0.34, "fwd": 0.0, "yaw": 14}, "foot_r": {"side": 0.3, "fwd": 0.0, "yaw": 6}, "l": {"arm": [0.75, 0.6, 0.2], "fore": [0.6, 0.75, 0.2]}, "r": {"arm": [0.8, -0.4, 0.4], "fore": [0.7, -0.1, 0.7]}},
+		{"t": 0.13, "pelvis": {"drop": 0.26, "lean": -6, "tilt": -10}, "waist": {"lean": 4, "tilt": -12}, "l": {"arm": [0.8, -0.4, 0.4], "fore": [0.7, -0.1, 0.7]}, "r": {"arm": [0.75, 0.6, 0.2], "fore": [0.6, 0.75, 0.2]}}
+	]}
+}

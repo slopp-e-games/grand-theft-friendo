@@ -45,5 +45,5 @@ func _exit_tree() -> void:
 ## As in the city.
 func spray() -> bool:
 	var colour := int(KeyValueArgs.number(_args, &"colour", 0))
-	var skates := traversal.current as StreetSkates
-	return skates.spray(paint, colour) if skates != null else paint.spray(walker, colour)
+	var ride := traversal.current as StreetRide
+	return ride.spray(paint, colour) if ride != null else paint.spray(walker, colour)

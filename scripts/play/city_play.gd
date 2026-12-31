@@ -11,7 +11,7 @@ extends Node3D
 
 const ONLINE := &"network.online"
 ## Raise the number when what is sent changes: only the same text meets.
-const NETWORK_VERSION := 3
+const NETWORK_VERSION := 4
 const MEET_M := 50.0
 const PART_M := 90.0
 const PART_AFTER_S := 8.0  ## beyond that for so long, so that flying past is one meeting and not one on every pass
@@ -107,12 +107,12 @@ func _physics_process(_delta: float) -> void:
 		nearby.move_to(_told_at)
 
 
-## Stamps the wall in front of the character, or on skates the one it goes past. False where there is none.
+## Stamps the wall in front of the character, or on skates or the board the one it goes past. False where there is none.
 func spray() -> bool:
 	if not walker.can_process():
 		return false
-	var skates := traversal.current as StreetSkates
-	return skates.spray(paint, _colour) if skates != null else paint.spray(walker, _colour)
+	var ride := traversal.current as StreetRide
+	return ride.spray(paint, _colour) if ride != null else paint.spray(walker, _colour)
 
 
 ## Kicks the loose thing in front of the character. False where there is none.

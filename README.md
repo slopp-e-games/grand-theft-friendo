@@ -25,11 +25,13 @@ Then open the project in Godot 4.8. The first time it opens, the editor builds t
 | right mouse button, held | web swing, where there is something above to stick to; Space leaps off |
 | Q, hold to aim | grapple hook to the marked edge, over a railing too; hold Space on the way to be thrown past it |
 | Z | street skates, on and off: W A S D steers, Shift uses a can of paint as a boost, F tags the wall you go past |
+| B | hoverboard, on and off: A and D lean, W is the motor, hold Space and let go to pop, ride straight at a wall to go up it |
+| E in the air on the board | slam down: height becomes speed |
 | E in the air on skates | a trick, picked by W A S D: land it for speed, or stumble |
 | V | fly over the city, and back: right mouse button to look, W A S D, E and Q for up and down |
 | Esc | settings, every key, Network, and Place |
 
-`scenes/skate_yard.tscn` is a yard to try the skates in (F6 in the editor): rails, walls, a deck, and a loop through all of it. In the Decks the pipes along the old street's curbs, the edge of the opening, the spiral's walls and the fast road's can be ground on, in the city the handrails along some curbs. What they're after and why: [street skates](docs/street-skates.md).
+`scenes/skate_yard.tscn` is a yard to try the skates in (F6 in the editor): rails, walls, a deck, and a loop through all of it. In the Decks the pipes along the old street's curbs, the edge of the opening, the spiral's walls and the fast road's can be ground on, in the city the handrails along some curbs. What they're after and why: [street skates](docs/street-skates.md), [hoverboard](docs/hoverboard.md).
 
 A gamepad works too; the Esc menu lists its buttons.
 
@@ -81,7 +83,8 @@ Needs Linux, `ip`, and root or user namespaces. It starts two copies of the game
 | `tools/decks/` | Its walking test and its film |
 | `scripts/play/` | The player: the character, spray paint, trash cans, the other players, and how they are wired (`city_play.gd`) |
 | `scripts/play/skates/` | The street skates: how they move, what there is to grind (`rail_line.gd`), the practice yard |
-| `tests/unit/` | Tests of the skates, run with GUT |
+| `scripts/play/board/` | The hoverboard |
+| `tests/unit/` | Tests of the skates and the board, run with GUT |
 | `tools/skates/` | A scripted loop through the yard, and the film of a run through the Decks (`film.sh`) |
 | `tools/together/` | The test and the film of two games meeting |
 | `tools/ways/` | The film of every way to get about, played in the Decks |
