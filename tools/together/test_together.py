@@ -282,6 +282,18 @@ class TogetherTest(LabTest):
         self.assertTrue(any(line.get("sprayed") for line in bo.machine.lines), "a wall in passing")
         self.wait("ana has the tag", 5, lambda: ana.now()["stamps"] == 1)
 
+    def test_the_hoverboard_is_seen(self):
+        """Bo rides past ana, up the wall of a house and down again, and slams. Ana's game shows all of it."""
+        ana, bo = self.start(("ana", ANA_AT), ("bo", "262,186.4,90"))
+        self.together(ana, bo)
+        bo.do("press board", "look 90 -14", "stick 0 1", "wait 1.6", "look -90 -14", "stick 1 1", "wait 0.5", "stick 0 1", "wait 1.8",
+              "stick 0 0", "wait 0.6", "hold up", "wait 0.7", "loose up", "wait 0.4", "press skate_trick", "wait 0.6")
+        self.wait("bo is done", 30, bo.is_done)
+        self.lab.run(1)
+        seen = {pose for line in ana.log() for pose in line["poses"].get("bo", [])}
+        self.assertLessEqual({"board_ride", "board_low", "board_wall", "board_slam"}, seen, "how bo gets about")
+        self.check_seen(bo, ana, lambda line: line["place"], lambda line: line["others"].get("bo"), within=1.0)
+
     def test_the_decks_on_two_levels(self):
         """One in the old street, one on the deck above: the same block, paint and cans for both, and the jam's cars
         in the same places."""

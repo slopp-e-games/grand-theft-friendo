@@ -86,6 +86,7 @@ Needs Linux, `ip`, and root or user namespaces. It starts two copies of the game
 | `scripts/play/board/` | The hoverboard |
 | `tests/unit/` | Tests of the skates and the board, run with GUT |
 | `tools/skates/` | A scripted loop through the yard, and the film of a run through the Decks (`film.sh`) |
+| `tools/board/` | The film of a run on the hoverboard (`film.sh`) |
 | `tools/together/` | The test and the film of two games meeting |
 | `tools/ways/` | The film of every way to get about, played in the Decks |
 | `scripts/people/` | The people: MakeHuman characters and box figures on the toolkit's skeleton, where they walk and how they move |

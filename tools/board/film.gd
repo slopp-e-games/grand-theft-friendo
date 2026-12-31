@@ -51,11 +51,11 @@ func begin() -> void:
 	_parts = [
 		# Carving over the deck, and over the rail into the opening.
 		[Vector3(3.2, 0, 52), Vector2(0, 1), false, &"", func() -> bool: return at.call().z < 54.0],
-		[Vector3(-1.5, 0, 38), Vector2(0, 1), true, &"", func() -> bool: return at.call().z < 38.0],
+		[Vector3(0.5, 0, 36), Vector2(0, 1), true, &"", func() -> bool: return at.call().z < 38.0],
 		[NOTHING, Vector2(0, 0), false, &"", func() -> bool: return at.call().z < 31.0],
 		[NOTHING, Vector2(0, 0), false, &"slam", func() -> bool: return on.call(ON.STREET)],
 		# Down the old street on paint, straight at a column, and up it back to the deck.
-		[Vector3(1, 0, -40), Vector2(0, 1), false, &"burn", func() -> bool: return on.call(ON.WALL)],
+		[Vector3(-6.0, 0, 0), Vector2(0, 1), false, &"burn", func() -> bool: return on.call(ON.WALL)],
 		[NOTHING, Vector2(0.12, 1), false, &"", func() -> bool: return not on.call(ON.WALL)],
 		[NOTHING, Vector2(-1, 0), false, &"", func() -> bool: return _seconds > _part_began + 1.5],
 		[NOTHING, Vector2(0, 0), false, &"", func() -> bool: return on.call(ON.STREET)],
