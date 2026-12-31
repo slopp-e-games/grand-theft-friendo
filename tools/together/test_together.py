@@ -296,11 +296,11 @@ class TogetherTest(LabTest):
 
     def test_a_swap_at_the_stores_is_seen(self):
         """Ana swaps at the gear shop and looks out of a tag that bo sprayed. Bo's game shows what she has now."""
-        ana, bo = self.start(("ana", "0,36.4,180,14.15", "fitted=loft,paint_eyes"), ("bo", "-19.6,20,90,14.15", "fitted=threadwrists"), scene="play_decks")
+        ana, bo = self.start(("ana", "18.8,-29.45,-90,14.15", "fitted=loft,paint_eyes"), ("bo", "-19.6,-10,90,14.15", "fitted=threadwrists"), scene="play_decks")
         self.together(ana, bo)
         self.wait("each sees what the other has", 10, lambda: bo.now()["wears"].get("ana") == ["loft", "paint_eyes"]
                   and ana.now()["wears"].get("bo") == ["threadwrists"])
-        self.both_do((ana, "walk 0 38.5", "store", "fit wingpack", "done"), (bo, "spray"))
+        self.both_do((ana, "walk 23.5 -29.45", "store", "fit wingpack", "done"), (bo, "spray"))
         self.assertTrue(last(bo.machine, "done")["sprayed"])
         self.wait("bo sees the pack and no Loft", 5, lambda: sorted(bo.now()["wears"]["ana"]) == ["paint_eyes", "wingpack"])
         self.wait("ana has the tag", 5, lambda: ana.now()["stamps"] == 1)

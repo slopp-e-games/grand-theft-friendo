@@ -154,7 +154,7 @@ A block of the city to come, on three levels: an old street with shops and a jam
 godot --headless --fixed-fps 60 --script res://tools/decks/test_walk.gd -- online=false    # walks all seven ways between the levels
 godot --headless --fixed-fps 60 --script res://tools/decks/test_solid.gd -- online=false   # is what is drawn solid, roofs and towers too
 godot --headless --fixed-fps 60 res://tools/decks/test_moves.tscn -- online=false          # up the pipes on skates, off a roof with the wingsuit
-godot --headless --fixed-fps 60 res://tools/stores/test_stores.tscn -- online=false        # into the clinic and the gear shop, and what works afterwards
+godot --headless --fixed-fps 60 res://tools/stores/test_stores.tscn -- online=false        # into the clinic, the gear shop and a bodega, and what works afterwards
 godot --headless --script res://tools/decks/test_places.gd -- online=false                 # from the city to the Decks and back
 bash tools/decks/film.sh                                                                   # films it; needs ffmpeg and a display
 ```

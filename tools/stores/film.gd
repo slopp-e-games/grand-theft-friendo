@@ -1,10 +1,9 @@
 extends "res://addons/edub_toolkit/sh/record_scenario.gd"
-## Films the clinic and the gear shop: the Loft and Paint Eyes go in and the Loft is flown, the Wingpack takes its place
-## and is flown, then a look out of two tags. `film.sh` runs it; `part=19` after its `--` films only from there on.
+## Films the stores of the Decks: into the clinic and past its shelves, a Loft goes in; the same at the gear shop with a
+## Wingpack; then something from either bodega. `film.sh` runs it; `part=9` after its `--` films only from there on.
 
 const SETTLE := 24  ## frames before the first one that is kept: the mirrors and the haze build up over a few
 const Y := DecksPlan.DECK + DecksPlan.CURB
-const PAINTED: Array[Vector3] = [Vector3(-19.7, Y, 20.0), Vector3(19.7, Y, 46.0)]  ## where the two tags are sprayed from
 const TURN := 2.4  ## radians a second at most
 
 var _play: CityPlay
@@ -32,59 +31,35 @@ func is_ready(root: Node) -> bool:
 	if _waited == 0:
 		root.get_viewport().msaa_3d = Viewport.MSAA_2X
 		_play.walker.set_physics_process(false)
-	# A wall is only met once the character has stood before it for a moment.
-	for k in PAINTED.size():
-		if _waited == k * 4:
-			_put(PAINTED[k], PI * (0.5 - k))
-		elif _waited == k * 4 + 3:
-			_play.walker.walk(Vector3.ZERO, false, 1.0 / 60.0)
-			print("painted: ", _play.spray())
-	if _waited == PAINTED.size() * 4:
-		_put(Vector3(0.6, Y, -15.7), 0.0)
+		_put(Vector3(-17.6, Y, DeckStores.CLINIC_Z), PI / 2.0)
 	_waited += 1
 	return _waited > SETTLE
 
 
 ## The scenes, part by part.
 func begin() -> void:
-	var north := Vector2(0, -1)
-	var south := Vector2(0, 1)
 	var none := Vector2.ZERO
-	var press := func(id: StringName) -> Callable: return func() -> void: _play.traversal.press(id)
 	var fit := func(id: StringName) -> Callable: return func() -> void: (_play.store.screen._rows[id] as Button).pressed.emit()
-	var focus := func(id: StringName) -> Callable: return func() -> void: (_play.store.screen._rows[id] as Button).grab_focus()
 	_now = int(KeyValueArgs.number(KeyValueArgs.parse(), &"part", 0))
 	_parts = [
-		[Callable(), north, Vector2(0, -12), 1.7],
-		[Callable(), none, Vector2(-20, -10), 0.5],
-		[_play.store.open, none, Vector2(-20, -10), 1.0],
-		[fit.call(&"loft"), none, Vector2(-20, -10), 1.0],
-		[focus.call(&"paint_eyes"), none, Vector2(-20, -10), 0.5],
-		[fit.call(&"paint_eyes"), none, Vector2(-20, -10), 1.2],
-		[_play.store.close, none, Vector2(180, -8), 1.3],
-		[Callable(), south, Vector2(180, -8), 1.3],
-		[press.call(&"flight"), Vector2(0, 0.6), Vector2(180, 24), 3.0],
-		[Callable(), south, Vector2(180, -12), 2.4],
+		[Callable(), Vector2(-1, 0), Vector2(90, -6), 2.3],
+		[Callable(), Vector2(-0.3, 0), Vector2(158, -10), 1.3],
+		[Callable(), none, Vector2(28, -10), 1.6],
+		[_play.store.open, none, Vector2(28, -10), 0.8],
+		[fit.call(&"loft"), none, Vector2(28, -10), 1.0],
+		[_play.store.close, none, Vector2(75, -8), 0.8],
 		# The gear shop.
-		[func() -> void: _put(Vector3(0.6, Y, 36.0), PI), south, Vector2(180, -12), 1.1],
-		[_play.store.open, none, Vector2(180, -12), 1.0],
-		[fit.call(&"wingpack"), none, Vector2(180, -12), 1.5],
-		[_play.store.close, none, Vector2(20, -8), 1.4],
-		[Callable(), north, Vector2(0, -8), 0.55],
-		[func() -> void: _hold(true), north, Vector2(0, 2), 0.25],
-		[press.call(&"jetpack"), Vector2(0, -0.4), Vector2(0, 8), 2.6],
-		[func() -> void:
-			_hold(false)
-			_play.traversal.release(&"jetpack")
-			_play.traversal.press(&"wingsuit"), none, Vector2(0, -28), 2.2],
-		[Callable(), none, Vector2(28, -6), 1.2],
-		# Out of the paint.
-		[func() -> void: _put(Vector3(-7.8, Y, 30.0), PI), none, Vector2(180, -8), 0.9],
-		[press.call(&"paint_eyes"), none, Vector2(180, -8), 0.8],
-		[Callable(), none, Vector2(125, -8), 1.4],
-		[Callable(), Vector2(-99, 0), Vector2(125, -8), 0.15],
-		[Callable(), none, Vector2(96, -8), 1.8],
-		[press.call(&"paint_eyes"), none, Vector2(180, -8), 1.0],
+		[func() -> void: _put(Vector3(17.6, Y, DeckStores.GEAR_Z), -PI / 2.0), Vector2(1, 0), Vector2(-90, -6), 2.3],
+		[Callable(), Vector2(0.3, 0), Vector2(-22, -10), 1.3],
+		[Callable(), none, Vector2(-152, -10), 1.6],
+		[_play.store.open, none, Vector2(-152, -10), 0.8],
+		[fit.call(&"wingpack"), none, Vector2(-152, -10), 1.0],
+		[_play.store.close, none, Vector2(-100, -8), 0.8],
+		# The bodegas, on what is left of the walk around the opening.
+		[func() -> void: _put(Vector3(1.2, Y, -15.8), 0.0), Vector2(0, -1), Vector2(-12, -10), 0.9],
+		[_play.store.open, none, Vector2(-20, -10), 1.5],
+		[func() -> void: _put(Vector3(1.2, Y, 35.8), PI), Vector2(-0.3, 1), Vector2(192, -10), 0.9],
+		[_play.store.open, none, Vector2(166, -10), 1.6],
 	]
 
 

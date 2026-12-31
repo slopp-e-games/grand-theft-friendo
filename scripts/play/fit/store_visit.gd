@@ -4,6 +4,7 @@ extends CanvasLayer
 ## on meanwhile, only their own character stands. Owns: opening and closing that screen, and who has the mouse.
 
 const LAYER := 5
+const HANDED_S := 2.5  ## how long the line says what one was handed
 
 var screen: StoreScreen
 var _dark := ColorRect.new()
@@ -13,6 +14,7 @@ var _traversal: Traversal
 var _loadout: Loadout
 var _spot: StoreSpot
 var _hint := Label.new()
+var _handed := 0
 
 
 ## For this player's character.
@@ -54,6 +56,9 @@ func _ready() -> void:
 func open() -> void:
 	if _spot == null or screen != null or not _walker.can_process() or not _walker.grounded or _traversal.current != null:
 		return
+	if not _spot.wares.is_empty():
+		_hand_over()
+		return
 	screen = StoreScreen.new(_spot.store, _loadout)
 	screen.done.pressed.connect(close)
 	add_child(screen)
@@ -78,13 +83,28 @@ func close() -> void:
 		MouseCapture.capture()
 
 
+## The line for somebody who just came in.
+func _invitation() -> String:
+	return "%s: press E" % (_spot.title if _spot.store == &"" else StoreScreen.TITLES[_spot.store])  # Clinic: press E
+
+
+## The next thing over a counter, and the first line again after a while.
+func _hand_over() -> void:
+	var said := "%s. On the house." % _spot.wares[_handed % _spot.wares.size()]  # Black coffee. On the house.
+	_handed += 1
+	_hint.text = said
+	await get_tree().create_timer(HANDED_S).timeout
+	if _spot != null and _hint.text == said:
+		_hint.text = _invitation()
+
+
 ## The player's own character came or left.
 func _on_reached(event: StoreReached) -> void:
 	if event.who != _walker:
 		return
 	if event.is_here:
 		_spot = event.spot
-		_hint.text = "%s: press E" % StoreScreen.TITLES[_spot.store]  # Clinic: press E
+		_hint.text = _invitation()
 	elif _spot == event.spot:
 		_spot = null
 	_hint.visible = _spot != null and screen == null

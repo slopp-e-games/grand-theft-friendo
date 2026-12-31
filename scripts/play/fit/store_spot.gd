@@ -3,7 +3,9 @@ extends Area3D
 ## Where a player stands to be served in a store. Owns: which store it is, and telling when a character comes to it or
 ## leaves. A place to play puts one into each of its stores.
 
-var store := &""  ## as `Fitting.store`
+var store := &""  ## as `Fitting.store`; empty at a counter that only hands things over
+var title := ""
+var wares: Array[String] = []  ## what such a counter hands over, one after the other
 
 
 ## Serves in `box`, in its own space.

@@ -36,7 +36,8 @@ func _ready() -> void:
 		DeckStreet.new(deck).build()
 		FastRoad.new(deck).build()
 		# Last, so that nothing before it comes out otherwise.
-		DeckStores.new(deck).build())
+		DeckStores.new(deck).build()
+		Bodegas.new(deck).build())
 	_timed("deck's meshes", func() -> void: deck.mesher.build(self, _materials.of, [&"light", &"sign", &"paint"]))
 	var around := StreetKit.new(BlockMesher.new(), block_seed + 2)
 	around.mesher.tile_m = 260.0
@@ -54,6 +55,7 @@ func _ready() -> void:
 	_timed("people", _let_people_in.bind(street))
 	_timed("mirrors", _add_mirrors)
 	DeckStores.furnish(self)
+	Bodegas.furnish(self)
 	_fence()
 	_loading.hide()
 	print("DecksBlock: %d lamps, %d people; milliseconds: %s" % [lamps.size(), _walkers.walking, timings])  # DecksBlock: 214 lamps, 190 people; milliseconds: { "old street": 210 }
@@ -147,6 +149,8 @@ func _let_people_in(street: OldStreet) -> void:
 		_walkers.add_standing(place * Vector3(0.2, 0.0, -1.05), place.basis.z)
 	for k in 7:
 		_walkers.add_standing(Vector3(-5.6 + k * 0.4, high, DecksPlan.OPENING.end.y + 0.55 + (k % 2) * 0.5) if k % 3 else Vector3(7.1, high, -8.0 + k * 5.0), Vector3(0, 0, -1) if k % 3 else Vector3(-1, 0, 0))
+	for clerk: Transform3D in DeckStores.clerks() + Bodegas.clerks():
+		_walkers.add_standing(clerk.origin, clerk.basis.z)
 	_walkers.finish()
 
 

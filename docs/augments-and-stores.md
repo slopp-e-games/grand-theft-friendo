@@ -1,6 +1,6 @@
 # Augments and stores
 
-An augment changes how somebody plays, not how strong they are: each opens a way to do things and costs one. Gear does the same, worn or held. A clinic has the first, a gear shop the second. This is the first version: one of each on the Decks, three things in either, all of it free. The code is `scripts/play/fit/`, and `scripts/play/eyes/` for Paint Eyes.
+An augment changes how somebody plays, not how strong they are: each opens a way to do things and costs one. Gear does the same, worn or held. A clinic has the first, a gear shop the second. This is the first version: one of each on the Decks, three things in either, all of it free. Both are rooms in the feet of the towers along the deck's street, with what they have on shelves (`scripts/decks/deck_stores.gd`; the goods are `store_stock.gd`). The two shops in the middle of the deck are bodegas (`bodegas.gd`): Use there hands over a coffee or a beer, and that is all it does so far. The code is `scripts/play/fit/`, and `scripts/play/eyes/` for Paint Eyes.
 
 ## What there is
 

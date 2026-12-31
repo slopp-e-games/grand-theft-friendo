@@ -12,7 +12,7 @@ extends Node3D
 
 const ONLINE := &"network.online"
 ## Raise the number when what is sent changes: only the same text meets.
-const NETWORK_VERSION := 5
+const NETWORK_VERSION := 6
 const MEET_M := 50.0
 const PART_M := 90.0
 const PART_AFTER_S := 8.0  ## beyond that for so long, so that flying past is one meeting and not one on every pass

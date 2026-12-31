@@ -4,8 +4,8 @@ extends Node
 ##
 ##   godot --headless --fixed-fps 60 res://tools/stores/test_stores.tscn -- online=false
 ##
-## In at the doors on foot, the buttons, what works afterwards, Esc, and up to the fast road with either set. Ends with
-## code 0 when all of it is right.
+## In at the doors on foot, on skates and on the board, the buttons, what works afterwards, Esc, up to the fast road
+## with either set, and what a bodega hands over. Ends with code 0 when all of it is right.
 
 const TICK := 1.0 / 60.0
 const Y := DecksPlan.DECK + DecksPlan.CURB
@@ -29,13 +29,15 @@ func _try_all() -> void:
 	var walker := _play.walker
 	walker.set_physics_process(false)
 	_say("a new player has every move", _play.loadout.everything and _works(["flight", "web_swing", "paint_eyes", "grapple", "parachute", "wingsuit", "jetpack"]))
-	walker.stand_at(Vector3(0, Y, -15.9), 0.5)
+	var clinic := DeckStores.CLINIC_Z
+	var gear := DeckStores.GEAR_Z
+	walker.stand_at(Vector3(-19.0, Y, clinic), PI / 2.0)
 	await _walk(Vector3.ZERO, 0.3)
 	_play.store.open()
 	_say("no store, no screen", _play.store.screen == null)
 
-	await _walk(Vector3(0, 0, -1), 1.8)
-	_say("on foot into the clinic", absf(walker.global_position.y - Y) < 0.1 and walker.global_position.z < -17.5)
+	await _walk(Vector3.LEFT, 2.6)
+	_say("on foot into the clinic", _is_in(clinic, -1.0))
 	await _fit(&"loft")
 	_say("the Loft alone works", _works(["flight"]))
 	await _fit(&"paint_eyes")
@@ -43,20 +45,34 @@ func _try_all() -> void:
 	_play.store.open()
 	InterfaceStack.close_top()
 	_say("Esc closes the screen and nothing else", _play.store.screen == null and walker.can_process())
-	await _walk(Vector3(0, 0, 1), 2.4)
+	await _walk(Vector3.RIGHT, 3.2)
 	_play.store.open()
 	_say("outside it is over", _play.store.screen == null)
+	walker.stand_at(Vector3(0, Y, -15.9), 0.5)
+	await _walk(Vector3.ZERO, 0.3)
 	_play.traversal.press(&"flight")
 	_say("flown up to the fast road", await _rise(&"flight", 12.0))
 
 	_play.traversal.stop()
-	walker.stand_at(Vector3(0, Y, 36.2), 0.5)
+	walker.stand_at(Vector3(19.0, Y, gear), -PI / 2.0)
 	await _walk(Vector3.ZERO, 0.3)
 	var came := Time.get_ticks_msec()
-	await _walk(Vector3(0, 0, 1), 1.2)
+	await _walk(Vector3.RIGHT, 2.6)
+	_say("on foot into the gear shop", _is_in(gear, 1.0))
 	await _fit(&"wingpack")
 	_say("the Wingpack is in and the Loft is out", _works(["paint_eyes", "parachute", "wingsuit", "jetpack"]))
 	_say("a swap takes under %.0f seconds" % SWAP_S, Time.get_ticks_msec() - came < SWAP_S * 1000.0)  # a swap takes under 10 seconds
+	for ride: StringName in [&"skates", &"board"]:
+		walker.stand_at(Vector3(18.0, Y, gear), 0.0)
+		await _ride(ride, Vector3.RIGHT, 1.6)
+		var inside := _is_in(gear, 1.0)
+		await _ride(ride, Vector3.LEFT, 2.0)
+		_say("in and out on the %s" % ride, inside and walker.global_position.x < 20.0 and walker.global_position.y > Y - 0.3)  # in and out on the skates
+	walker.stand_at(Vector3(0, Y, 36.2), 0.5)
+	await _walk(Vector3.ZERO, 0.3)
+	await _walk(Vector3(0, 0, 1), 0.9)
+	_play.store.open()
+	_say("the bodega hands something over", _play.store.screen == null and _play.store._hint.text.ends_with("On the house."))
 	await _walk(Vector3(0, 0, -1), 1.2)
 	walker.vaulting = true
 	walker.jump()
@@ -64,6 +80,12 @@ func _try_all() -> void:
 	_play.traversal.press(&"jetpack")
 	_say("up to the fast road on one tank", await _rise(&"jetpack", 6.0))
 	get_tree().quit(1 if _failed > 0 else 0)
+
+
+## Whether the player stands on the floor of the room at `z`, well past its front.
+func _is_in(z: float, side: float) -> bool:
+	var at := _play.walker.global_position
+	return absf(at.y - Y) < 0.2 and at.x * side > DecksPlan.DECK_WALL + 1.5 and absf(at.z - z) < DeckStores.WIDE / 2.0
 
 
 ## Opens the store that the player stands in, presses the button of one thing, and goes on.
@@ -83,6 +105,17 @@ func _walk(way: Vector3, seconds: float) -> void:
 	for tick in ceili(seconds / TICK):
 		await get_tree().physics_frame
 		_play.walker.walk(way, false, TICK)
+
+
+## Puts it on, goes that way for so long, and takes it off again.
+func _ride(ride: StringName, way: Vector3, seconds: float) -> void:
+	_play.walker.face(way)
+	await _walk(Vector3.ZERO, 0.3)
+	_play.traversal.press(ride)
+	await _walk(way, seconds)
+	_play.traversal.press(ride)
+	_play.walker.velocity = Vector3.ZERO
+	await _walk(Vector3.ZERO, 0.5)
 
 
 ## Holds up until the character is over the fast road, or the time is over, or the move is.

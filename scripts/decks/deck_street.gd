@@ -130,14 +130,19 @@ func _lots() -> void:
 	kit.mesher.at = Transform3D.IDENTITY
 
 
-## One lot: shops along the street, a tower over them. `foot` is the middle of its front.
+## One lot: shops along the street, a tower over them. `foot` is the middle of its front. Where one of `DeckStores` is,
+## it leaves the room empty.
 func _lot(foot: Vector3, toward: Vector3, wide: float, deep: float, high: float) -> void:
 	var m := kit.mesher
 	var r := kit.random
 	var place := StreetKit.frame(foot, toward)
 	var along := -wide / 2.0
+	var room := DeckStores.room_in(place, wide)
 	while along < wide / 2.0 - 0.5:
-		var shop := minf(StreetKit.FLAT_WIDE * r.randi_range(2, 3), wide / 2.0 - along)
+		if absf(along - room.x) < 0.1:
+			along = room.y
+			continue
+		var shop: float = minf(minf(StreetKit.FLAT_WIDE * r.randi_range(2, 3), (room.x if room.x > along else INF) - along), wide / 2.0 - along)
 		m.at = place * Transform3D(Basis(), Vector3(along + shop / 2.0, 0, 0))
 		if r.randf() < 0.72 and shop > 4.0:
 			kit.shop(shop)
@@ -146,7 +151,12 @@ func _lot(foot: Vector3, toward: Vector3, wide: float, deep: float, high: float)
 		along += shop
 	m.at = place
 	m.solid_box(Vector3(-wide / 2.0, StreetKit.SHOP_HIGH - 0.05, -2.0), Vector3(wide / 2.0, StreetKit.SHOP_HIGH + 0.55, 0.3), &"concrete", Color(0.16, 0.165, 0.17, 0.3))
-	m.solid(Vector3(-wide / 2.0, 0, -deep), Vector3(wide / 2.0, StreetKit.SHOP_HIGH, -1.1))
+	if room == Vector2.INF:
+		m.solid(Vector3(-wide / 2.0, 0, -deep), Vector3(wide / 2.0, StreetKit.SHOP_HIGH, -1.1))
+	else:
+		m.solid(Vector3(-wide / 2.0, 0, -deep), Vector3(room.x, StreetKit.SHOP_HIGH, -1.1))
+		m.solid(Vector3(room.y, 0, -deep), Vector3(wide / 2.0, StreetKit.SHOP_HIGH, -1.1))
+		m.solid(Vector3(room.x, 0, -deep), Vector3(room.y, StreetKit.SHOP_HIGH, -DeckStores.DEEP))
 	if r.randf() < 0.75:
 		kit.sign_board(Vector3(r.randf_range(-0.4, 0.4) * wide, 11.0, 1.6), Vector2(1.9, 7.6), true, 0.9)
 	var size := Vector3(deep, high, wide) if toward.x != 0.0 else Vector3(wide, high, deep)
