@@ -28,8 +28,12 @@ Then open the project in Godot 4.8. The first time it opens, the editor builds t
 | B | hoverboard, on and off: A and D lean, W is the motor, hold Space and let go to pop, ride straight at a wall to go up it |
 | E in the air on the board | slam down: height becomes speed |
 | E in the air on skates | a trick, picked by W A S D: land it for speed, or stumble |
+| G | look out of a tag nearby (Paint Eyes): the mouse looks around, A and D go to the next tag, G stops |
+| E in a store on the Decks | see what it has, and swap |
 | V | fly over the city, and back: right mouse button to look, W A S D, E and Q for up and down |
-| Esc | settings, every key, Network, and Place |
+| Esc | settings, every key, Network, Augments, and Place |
+
+Every move works from the start. Whoever fits something at the clinic or the gear shop on the Decks then has what is in their slots instead, and Esc, **Augments**, **Everything at once** gives all of them back: [augments and stores](docs/augments-and-stores.md).
 
 `scenes/skate_yard.tscn` is a yard to try the skates in (F6 in the editor): rails, walls, a deck, and a loop through all of it. In the Decks the pipes along the old street's curbs, the edge of the opening, the spiral's walls and the fast road's can be ground on, in the city the handrails along some curbs. What they're after and why: [street skates](docs/street-skates.md), [hoverboard](docs/hoverboard.md).
 
@@ -84,7 +88,9 @@ Needs Linux, `ip`, and root or user namespaces. It starts two copies of the game
 | `scripts/play/` | The player: the character, spray paint, trash cans, the other players, and how they are wired (`city_play.gd`) |
 | `scripts/play/skates/` | The street skates: how they move, what there is to grind (`rail_line.gd`), the practice yard |
 | `scripts/play/board/` | The hoverboard |
-| `tests/unit/` | Tests of the skates and the board, run with GUT |
+| `scripts/play/fit/` | Augments and gear: what there is (`fittings.json`), the slots, the stores' screens, what shows on a figure |
+| `scripts/play/eyes/` | Paint Eyes, looking out of a tag |
+| `tests/unit/` | Tests of the skates, the board and the slots, run with GUT |
 | `tools/skates/` | A scripted loop through the yard, and the film of a run through the Decks (`film.sh`) |
 | `tools/board/` | The film of a run on the hoverboard (`film.sh`) |
 | `tools/together/` | The test and the film of two games meeting |
@@ -148,6 +154,7 @@ A block of the city to come, on three levels: an old street with shops and a jam
 godot --headless --fixed-fps 60 --script res://tools/decks/test_walk.gd -- online=false    # walks all seven ways between the levels
 godot --headless --fixed-fps 60 --script res://tools/decks/test_solid.gd -- online=false   # is what is drawn solid, roofs and towers too
 godot --headless --fixed-fps 60 res://tools/decks/test_moves.tscn -- online=false          # up the pipes on skates, off a roof with the wingsuit
+godot --headless --fixed-fps 60 res://tools/stores/test_stores.tscn -- online=false        # into the clinic and the gear shop, and what works afterwards
 godot --headless --script res://tools/decks/test_places.gd -- online=false                 # from the city to the Decks and back
 bash tools/decks/film.sh                                                                   # films it; needs ffmpeg and a display
 ```

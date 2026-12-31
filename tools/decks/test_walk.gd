@@ -38,7 +38,7 @@ func _begin() -> void:
 				"places": _tower_steps()},
 		{"name": "along the old street, end to end", "from": Vector3(8.3, 0.3, 90), "height": 0.15, "places": [Vector3(8.3, 0, -62)]},
 		{"name": "around the opening on the deck", "from": Vector3(-7.9, 14.3, 40), "height": 14.15,
-				"places": [Vector3(-7.9, 0, -19), Vector3(7.9, 0, -19), Vector3(7.9, 0, 39)]},
+				"places": [Vector3(-7.9, 0, -16), Vector3(7.9, 0, -16), Vector3(7.9, 0, 39)]},
 		{"name": "along the fast road", "from": Vector3(-12, 28.1, -64), "height": 28.0, "places": [Vector3(-60, 0, -64), Vector3(-10, 0, -64)]},
 	]
 	_route = load("res://tools/decks/route.gd").new(_place.get_node(^"Play").walker)

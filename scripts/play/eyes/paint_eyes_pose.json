@@ -1,0 +1,6 @@
+{
+	"paint_eyes": {"flow": true, "keys": [
+		{"t": 1.2, "pelvis": {"drop": 0.01, "lean": 0}, "waist": {"lean": 2}, "chest": {"lean": 3}, "head": {"nod": 14}, "foot_l": {"fwd": 0.03, "side": 0.04, "up": 0}, "foot_r": {"fwd": -0.04, "side": 0.05, "up": 0, "yaw": 12}, "l": {"arm": [0.18, -0.97, -0.05], "fore": [0.05, -0.95, 0.25]}, "r": {"arm": [0.55, -0.1, 0.75], "fore": [-0.45, 0.85, -0.3]}},
+		{"t": 1.2, "pelvis": {"drop": 0.02, "lean": 0}, "waist": {"lean": 3}, "head": {"nod": 11}}
+	]}
+}

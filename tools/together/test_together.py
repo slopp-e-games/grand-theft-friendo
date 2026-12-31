@@ -294,6 +294,22 @@ class TogetherTest(LabTest):
         self.assertLessEqual({"board_ride", "board_low", "board_wall", "board_slam"}, seen, "how bo gets about")
         self.check_seen(bo, ana, lambda line: line["place"], lambda line: line["others"].get("bo"), within=1.0)
 
+    def test_a_swap_at_the_stores_is_seen(self):
+        """Ana swaps at the gear shop and looks out of a tag that bo sprayed. Bo's game shows what she has now."""
+        ana, bo = self.start(("ana", "0,36.4,180,14.15", "fitted=loft,paint_eyes"), ("bo", "-19.6,20,90,14.15", "fitted=threadwrists"), scene="play_decks")
+        self.together(ana, bo)
+        self.wait("each sees what the other has", 10, lambda: bo.now()["wears"].get("ana") == ["loft", "paint_eyes"]
+                  and ana.now()["wears"].get("bo") == ["threadwrists"])
+        self.both_do((ana, "walk 0 38.5", "store", "fit wingpack", "done"), (bo, "spray"))
+        self.assertTrue(last(bo.machine, "done")["sprayed"])
+        self.wait("bo sees the pack and no Loft", 5, lambda: sorted(bo.now()["wears"]["ana"]) == ["paint_eyes", "wingpack"])
+        self.wait("ana has the tag", 5, lambda: ana.now()["stamps"] == 1)
+        self.both_do((ana, "press paint_eyes", "wait 0.5"))
+        self.assertEqual(ana.now()["move"], "paint_eyes", "out of somebody else's tag")
+        self.wait("bo sees her do it", 5, lambda: "paint_eyes" in bo.now()["poses"]["ana"])
+        self.both_do((ana, "press paint_eyes", "wait 0.2"))
+        self.assertEqual(ana.now()["move"], "")
+
     def test_the_decks_on_two_levels(self):
         """One in the old street, one on the deck above: the same block, paint and cans for both, and the jam's cars
         in the same places."""

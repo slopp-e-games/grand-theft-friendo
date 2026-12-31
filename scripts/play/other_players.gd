@@ -19,6 +19,7 @@ var _looks: Looks
 var _figures: Dictionary[NetBody, WalkerFigure] = {}
 var _moves: Array[TraversalMove]
 var _ways: Dictionary[NetBody, TraversalLook] = {}
+var _marks: Dictionary[NetBody, FitMarks] = {}
 var _state := TraversalState.new()
 
 
@@ -72,6 +73,14 @@ func ways() -> Dictionary[String, Array]:
 	return out
 
 
+## What every other player in sight can be seen to have fitted: their name -> the ids.
+func fitted() -> Dictionary[String, Array]:
+	var out: Dictionary[String, Array] = {}
+	for body in _marks:
+		out[_name_of(body)] = _marks[body].shown()
+	return out
+
+
 ## Moves the figures; only runs while there are any.
 func _physics_process(delta: float) -> void:
 	for body in _figures:
@@ -83,6 +92,7 @@ func _physics_process(delta: float) -> void:
 		_state.attitude = shown.rotation
 		_state.velocity = shown.velocity
 		_ways[body].show(_state, delta)
+		_marks[body].show(_state)
 		figure.tick(delta, shown.rotation.get_euler().y, how & 1 != 0, 1.0 if how & 2 != 0 else 0.0, 0.0)
 
 
@@ -107,6 +117,7 @@ func _on_appeared(event: NetBodyAppeared) -> void:
 	figure.add_child(label)
 	_figures[body] = figure
 	_ways[body] = TraversalLook.new(figure, _moves)
+	_marks[body] = FitMarks.new(figure, _moves)
 	set_physics_process(true)
 
 
@@ -121,6 +132,7 @@ func _remove(body: NetBody) -> void:
 	_figures[body].queue_free()
 	_figures.erase(body)
 	_ways.erase(body)
+	_marks.erase(body)
 	set_physics_process(not _figures.is_empty())
 
 

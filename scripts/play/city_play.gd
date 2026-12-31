@@ -7,11 +7,12 @@ extends Node3D
 ##
 ## For one run, after `--`: `online=false`, `view=fly` for the flying camera, `name=Ana`, `at=X,Z` or `at=X,Z,DEGREES`
 ## (with a height, `at=X,Z,DEGREES,Y`),
-## `look=2` for which of the people to be, `colour=0` for the paint.
+## `look=2` for which of the people to be, `colour=0` for the paint, `fitted=loft,grapple` for what is in the slots
+## (`fitted=everything` for all moves at once), which is not kept then.
 
 const ONLINE := &"network.online"
 ## Raise the number when what is sent changes: only the same text meets.
-const NETWORK_VERSION := 4
+const NETWORK_VERSION := 5
 const MEET_M := 50.0
 const PART_M := 90.0
 const PART_AFTER_S := 8.0  ## beyond that for so long, so that flying past is one meeting and not one on every pass
@@ -27,6 +28,8 @@ var cans := TrashCans.new(changes)
 var others: OtherPlayers
 var walker := ThirdPersonWalker.new()
 var traversal := Ways.of_getting_about()
+var loadout: Loadout
+var store: StoreVisit
 var things: NetWorld
 
 var _args := KeyValueArgs.parse()
@@ -39,6 +42,7 @@ var _stood_at := Vector3.ZERO  ## the last place but one that the feet were on
 var _bounds := AABB()
 var _menu: DefaultPauseMenu
 var _here := Label.new()
+var _marks: FitMarks
 
 @onready var _place: PlayPlace = get_parent()
 @onready var _fly: FreeFlyCamera = $"../Camera"
@@ -64,6 +68,7 @@ func _start() -> void:
 	EventBus.subscribe(NetPlayerJoined, _on_roster_changed)
 	EventBus.subscribe(NetPlayerLeft, _on_roster_changed)
 	EventBus.subscribe(SettingChanged, _on_setting_changed)
+	await _dress_up()
 	world.game = "friendo/%d/%s" % [NETWORK_VERSION, _place.place_name()]  # friendo/1/31/400
 	world.player_name = _args.get(&"name", "Player %d" % (randi() % 900 + 100))  # Player 412
 	changes.check = _is_possible
@@ -97,6 +102,9 @@ func _exit_tree() -> void:
 	EventBus.unsubscribe(NetPlayerJoined, _on_roster_changed)
 	EventBus.unsubscribe(NetPlayerLeft, _on_roster_changed)
 	EventBus.unsubscribe(SettingChanged, _on_setting_changed)
+	EventBus.unsubscribe(LoadoutChanged, _on_loadout_changed)
+	if loadout != null:
+		loadout.finish()
 	_keys.disable()
 	traversal.disable()
 
@@ -104,6 +112,7 @@ func _exit_tree() -> void:
 ## Tells the others where we are; those outside our session only after a step. Fetches back who fell out of the place.
 func _physics_process(_delta: float) -> void:
 	others.tell(walker, _look, traversal.state)
+	_marks.show(traversal.state)
 	if walker.global_position.y < _bounds.position.y - FELL_OUT_M:
 		# Through a gap in what is solid: back to where the feet last were.
 		walker.velocity = Vector3.ZERO
@@ -141,6 +150,8 @@ func change_view() -> void:
 		walker.process_mode = Node.PROCESS_MODE_INHERIT
 		walker.camera.make_current()
 	else:
+		if traversal.current is PaintEyes:
+			traversal.stop()
 		walker.process_mode = Node.PROCESS_MODE_DISABLED
 		_fly.align_to(walker.camera)
 		_fly.enabled = true
@@ -171,6 +182,24 @@ func _stand(spot: Vector3) -> bool:
 	return walker.stand_at(spot + Vector3.UP * 0.2, 1.0)
 
 
+## What the player has fitted, from last time or as this run was told, the stores' screens, and what shows of it all.
+func _dress_up() -> void:
+	for move in traversal.moves():
+		if move is PaintEyes:
+			(move as PaintEyes).paint = paint
+	_marks = FitMarks.new(walker.figure, traversal.moves())
+	EventBus.subscribe(LoadoutChanged, _on_loadout_changed)
+	loadout = Loadout.new(PersistenceService.default_service(), not _args.has(&"fitted"))
+	if _args.has(&"fitted"):
+		var told: String = _args[&"fitted"]
+		loadout.take(told.split(",", false), told == "everything")
+	else:
+		await loadout.recall()
+	store = StoreVisit.new(walker, traversal, loadout)
+	add_child(store)
+	add_child(FitHud.new())
+
+
 ## The toolkit's Esc menu, with a tab for being online.
 func _add_menu() -> void:
 	var online := SettingDef.toggle(ONLINE, true).labelled("Play with others on this network", "network")
@@ -190,6 +219,7 @@ func _add_menu() -> void:
 	binding.bind_toggle(toggle, ONLINE)
 	_menu.menu.register_tab("Network", box)
 	_menu.menu.register_tab("Place", _places())
+	_menu.menu.register_tab("Augments", SlotList.new(loadout))
 
 
 ## A button for every other place to walk around in.
@@ -252,6 +282,13 @@ func _on_setting_changed(event: SettingChanged) -> void:
 	if event.key == ONLINE and is_physics_processing():
 		nearby.on = event.value
 		_write_who_is_here()
+
+
+## Something went in or came out: the moves that go with it work from now on, or don't.
+func _on_loadout_changed(event: LoadoutChanged) -> void:
+	if event.loadout == loadout or loadout == null:
+		Ways.hold_back(traversal, not event.loadout.everything)
+		event.loadout.give_moves(traversal)
 
 
 ## Keeps the line in the corner true.

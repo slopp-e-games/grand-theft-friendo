@@ -87,6 +87,11 @@ func stamps() -> Dictionary[int, Array]:
 	return out
 
 
+## Whether this stamp is still on its wall.
+func has(key: int) -> bool:
+	return _stamps.has(key)
+
+
 ## A stamp's [place, the way the wall faces, colour], or nothing when the bytes are no stamp.
 static func read(data: PackedByteArray) -> Array:
 	var from := NetReader.new(data)

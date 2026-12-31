@@ -34,7 +34,9 @@ func _ready() -> void:
 	var deck := StreetKit.new(BlockMesher.new(), block_seed + 1)
 	_timed("deck", func() -> void:
 		DeckStreet.new(deck).build()
-		FastRoad.new(deck).build())
+		FastRoad.new(deck).build()
+		# Last, so that nothing before it comes out otherwise.
+		DeckStores.new(deck).build())
 	_timed("deck's meshes", func() -> void: deck.mesher.build(self, _materials.of, [&"light", &"sign", &"paint"]))
 	var around := StreetKit.new(BlockMesher.new(), block_seed + 2)
 	around.mesher.tile_m = 260.0
@@ -51,6 +53,7 @@ func _ready() -> void:
 	add_child(_walkers)
 	_timed("people", _let_people_in.bind(street))
 	_timed("mirrors", _add_mirrors)
+	DeckStores.furnish(self)
 	_fence()
 	_loading.hide()
 	print("DecksBlock: %d lamps, %d people; milliseconds: %s" % [lamps.size(), _walkers.walking, timings])  # DecksBlock: 214 lamps, 190 people; milliseconds: { "old street": 210 }

@@ -1,0 +1,14 @@
+[
+	{"id": "loft", "name": "Loft", "store": "clinic", "slots": ["body", "legs", "back"], "moves": ["flight"],
+		"gives": "Fly, and hover anywhere.", "costs": "Slow, and it glows. Fills your body and your legs, and nothing goes on your back.", "how": "X flies, and lets go again"},
+	{"id": "threadwrists", "name": "Threadwrists", "store": "clinic", "slots": ["arms"], "moves": ["web_swing"],
+		"gives": "Swing on lines from your wrists.", "costs": "They need something overhead.", "how": "Hold the right mouse button in the air"},
+	{"id": "paint_eyes", "name": "Paint Eyes", "store": "clinic", "slots": ["head"], "moves": ["paint_eyes"],
+		"gives": "Look out of any tag nearby, yours or somebody else's.", "costs": "Your body stands still, and you can't see what comes up to it.", "how": "G looks, A and D go to the next tag"},
+	{"id": "grapple", "name": "Grapple", "store": "gear", "slots": ["hand"], "moves": ["grapple"],
+		"gives": "Straight up to an edge, or over it.", "costs": "One pull at a time.", "how": "Hold Q to aim, let go to shoot"},
+	{"id": "parachute", "name": "Parachute", "store": "gear", "slots": ["back"], "moves": ["parachute"],
+		"gives": "Jump off anything and steer down.", "costs": "Only ever goes down.", "how": "T in the air"},
+	{"id": "wingpack", "name": "Wingpack", "store": "gear", "slots": ["back"], "moves": ["wingsuit", "jetpack", "parachute"],
+		"gives": "Jet up, glide far, land on its parachute.", "costs": "Five seconds of fuel, full again when you stand on the ground.", "how": "Hold Space in the air for the jets, R for the wings, T for the parachute"}
+]

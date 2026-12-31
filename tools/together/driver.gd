@@ -14,6 +14,7 @@ extends Node
 ##   put X Y Z            there at once, for a film's next scene
 ##   push X Z SECONDS     holds the stick toward a place for that long, whatever carries the character
 ##   jump                 taps Jump
+##   store, fit THING, done    opens the store one stands in, presses the button of a thing it has, goes out again
 ##   spray, kick, wait SECONDS, online true|false, fly, cut (the film ends), quit
 ## Every line it prints starts with LAB and holds JSON: `at` ten times a second, `done` after each line of the file,
 ## and `state` for `tell`: every stamp, and every can that isn't where the city put it.
@@ -118,6 +119,15 @@ func _physics_process(delta: float) -> void:
 			if not _play.walker.is_carried():
 				_play.walker.jump()
 			_finish()
+		"store":
+			_play.store.open()
+			_finish({"open": _play.store.screen != null})
+		"fit":
+			(_play.store.screen._rows[StringName(_now[1])] as Button).pressed.emit()
+			_finish({"fitted": _play.loadout.ids()})
+		"done":
+			_play.store.close()
+			_finish()
 		"spray":
 			_finish({"sprayed": _play.spray()})
 		"kick":
@@ -215,7 +225,7 @@ func _log() -> void:
 	_say({"event": "at", "t": _play.things.now(), "place": _round(_play.walker.global_position), "id": session.my_id,
 			"session": str(session.session_id), "players": session.players().size(), "others": others, "poses": poses, "moving": moving,
 			"stamps": _play.paint.stamps().size(), "worlds": _play.world.games().size(), "port": session.port(),
-			"move": _move(), "seen": _seen(), "hangs_on": _round(_play.traversal.state.anchor), "looking": _play.world.is_looking(), "running": _play.world.is_processing()})
+			"move": _move(), "seen": _seen(), "wears": _play.others.fitted(), "hangs_on": _round(_play.traversal.state.anchor), "looking": _play.world.is_looking(), "running": _play.world.is_processing()})
 
 
 ## How the others get about, as this game shows them: name -> [number of the move, what a line hangs on].
