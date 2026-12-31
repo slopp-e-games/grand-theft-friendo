@@ -54,6 +54,9 @@ const WALL_GRIP := 2.8
 const WALL_TURN := 3.2
 ## Seconds it goes on over a window or a doorway in the wall.
 const WALL_GAP := 0.22
+const WALL_SET_BACK := 2.0
+## How much further out it swings round what sticks out.
+const ROUND_IT := 1.4
 const RAIL_LEAST := 6.0
 const RAIL_PULLS := 2.0
 const RAIL_TO := 18.0
@@ -98,6 +101,7 @@ var _spin := 0.0
 var _spun := 0.0
 var _slam_from := 0.0
 var _gap := 0.0
+var _out := 0.0
 var _beside_rail := Vector3.ZERO
 var _left_rail: GrindRail
 var _left_ago := 0.0
@@ -286,6 +290,7 @@ func _get_on(out: Vector3) -> void:
 	on = On.WALL
 	up = out
 	_gap = 0.0
+	_out = 0.0
 	slamming = false
 	_slope = 0.0
 
@@ -298,7 +303,10 @@ func _get_on(out: Vector3) -> void:
 func _climb(stick: Vector2, right: Vector3, pops: bool, delta: float) -> void:
 	var high := (Vector3.UP - up * up.y).normalized()
 	# Here the stick points where to go as the player sees it: the board itself has turned on its side.
-	var asked := (right - up * right.dot(up)) * stick.x + high * stick.y
+	# Once it falls, up is no way to go any more, or it would never come down.
+	var asked := (right - up * right.dot(up)) * stick.x + high * (stick.y if flow.y > 0.5 else minf(stick.y, 0.0))
+	if flow.y <= 0.5:
+		asked += flow.normalized() * 0.8
 	var toward := asked if asked.length() > 0.2 and wobbling <= 0.0 else flow
 	if toward.length() > 0.2:
 		var off := nose.signed_angle_to(toward.normalized(), up)
@@ -319,11 +327,13 @@ func _climb(stick: Vector2, right: Vector3, pops: bool, delta: float) -> void:
 			_down_the_foot(ground)
 			return
 	var hit := _wall_under(delta)
+	var from_wall := WALL_OFF + _out
 	if hit.is_empty():
-		_gap += delta
+		# A shop window set back is still the wall; the edge of a roof is not.
+		_gap = 0.0 if _is_set_back() else _gap + delta
 		if _gap > WALL_GAP:
 			# Over the edge, and in over the roof behind it.
-			flow -= up * 2.5
+			flow -= up * (2.5 if flow.y > 2.0 else 0.0)
 			_fall_off()
 			return
 	else:
@@ -332,16 +342,21 @@ func _climb(stick: Vector2, right: Vector3, pops: bool, delta: float) -> void:
 			_down_the_foot(hit.position.y)
 			return
 		if hit.normal.y < -0.5:
-			flow *= 0.3
-			_fall_off()
-			return
-		var turn := Quaternion(up, hit.normal)
-		flow = turn * flow
-		nose = turn * nose
-		up = hit.normal
-	var off_it: float = WALL_OFF if hit.is_empty() else (body.global_position + Vector3.UP * 0.9 - hit.position).dot(up)
-	var met := _slide(flow + up * (WALL_OFF - off_it) * 9.0, delta)
-	if met != Vector3.ZERO and met.dot(flow.normalized()) < -0.6:
+			if not _goes_round():
+				flow *= 0.3
+				_fall_off()
+				return
+			hit = {}
+			from_wall = WALL_OFF
+		else:
+			var turn := Quaternion(up, hit.normal)
+			flow = turn * flow
+			nose = turn * nose
+			up = hit.normal
+	_out = move_toward(_out, 0.0, delta * 1.6)
+	var off_it: float = minf(from_wall, WALL_OFF + _out) if hit.is_empty() else (body.global_position + Vector3.UP * 0.9 - hit.position).dot(up)
+	var met := _slide(flow + up * (WALL_OFF + _out - off_it) * 9.0, delta)
+	if met != Vector3.ZERO and met.dot(flow.normalized()) < -0.6 and not _goes_round():
 		wobble()
 		flow = flow.bounce(met) * 0.3 + up * 2.0
 		_fall_off()
@@ -353,11 +368,29 @@ func _wall_under(delta: float) -> Dictionary:
 	var way := flow.normalized()
 	var best := {}
 	for ahead: float in [0.0, 0.3 + flow.length() * delta * 2.0]:
-		var hit := _ray(body.global_position + Vector3.UP * 0.9 + way * ahead, -up * (WALL_OFF + 0.6))
+		var hit := _ray(body.global_position + Vector3.UP * 0.9 + way * ahead, -up * (WALL_OFF + 0.6 + _out))
 		if not hit.is_empty() and hit.normal.dot(up) > 0.5 and (best.is_empty() or hit.position.dot(up) > best.position.dot(up)):
 			best = hit
 	var corner := _ray(body.global_position + Vector3.UP * 0.9, way * (WALL_OFF + 0.1))
 	return corner if not corner.is_empty() and corner.normal.dot(way) < -0.5 and not corner.collider is RigidBody3D else best
+
+
+## Swings out round an awning or a sign, if there is room further out, for a little of its speed. False where it is
+## a ceiling.
+func _goes_round() -> bool:
+	if _out > 0.9:
+		return true
+	var way := flow.normalized()
+	if not _ray(body.global_position + Vector3.UP * 0.9 + up * ROUND_IT, way * 2.6).is_empty() or not _ray(body.global_position + Vector3.UP * 0.9, up * ROUND_IT).is_empty():
+		return false
+	_out = ROUND_IT
+	flow *= 0.92
+	return true
+
+
+## Whether the wall goes on further in, as it does behind a window or a doorway.
+func _is_set_back() -> bool:
+	return not _ray(body.global_position + Vector3.UP * 0.9, -up * (WALL_OFF + WALL_SET_BACK + _out)).is_empty()
 
 
 ## Out of the wall's foot onto the street: what fell now goes out.

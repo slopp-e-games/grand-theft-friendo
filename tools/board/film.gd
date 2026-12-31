@@ -54,17 +54,19 @@ func begin() -> void:
 		[Vector3(-1.5, 0, 38), Vector2(0, 1), true, &"", func() -> bool: return at.call().z < 38.0],
 		[NOTHING, Vector2(0, 0), false, &"", func() -> bool: return at.call().z < 31.0],
 		[NOTHING, Vector2(0, 0), false, &"slam", func() -> bool: return on.call(ON.STREET)],
-		# Down the old street on paint, up the wall on the left, and back out.
-		[Vector3(0, 0, 0), Vector2(0, 1), false, &"burn", func() -> bool: return at.call().z < 8.0],
-		[Vector3(-11, 0, -8), Vector2(0, 1), false, &"", func() -> bool: return on.call(ON.WALL)],
-		[NOTHING, Vector2(0.5, 1), false, &"", func() -> bool: return not on.call(ON.WALL)],
-		[Vector3(3, 0, -34), Vector2(0, 1), false, &"", func() -> bool: return at.call().z < -26.0],
-		# Up the other side, and off it with a spin.
-		[Vector3(11, 0, -40), Vector2(0, 1), false, &"", func() -> bool: return on.call(ON.WALL)],
-		[NOTHING, Vector2(-0.4, 1), true, &"", func() -> bool: return _seconds > _part_began + 0.45],
-		[NOTHING, Vector2(-1, 0), false, &"", func() -> bool: return _seconds > _part_began + 0.75],
+		# Down the old street on paint, straight at a column, and up it back to the deck.
+		[Vector3(1, 0, -40), Vector2(0, 1), false, &"burn", func() -> bool: return on.call(ON.WALL)],
+		[NOTHING, Vector2(0.12, 1), false, &"", func() -> bool: return not on.call(ON.WALL)],
+		[NOTHING, Vector2(-1, 0), false, &"", func() -> bool: return _seconds > _part_began + 1.5],
 		[NOTHING, Vector2(0, 0), false, &"", func() -> bool: return on.call(ON.STREET)],
-		[Vector3(-2, 0, -70), Vector2(0, 1), false, &"", func() -> bool: return at.call().z < -60.0],
+		# Over the road and up a tower, a tag on the way, and down again.
+		[Vector3(-30, 0, -16), Vector2(0, 1), false, &"", func() -> bool: return on.call(ON.WALL)],
+		[NOTHING, Vector2(0.3, 1), false, &"spray", func() -> bool: return _board.motion.flow.y < 0.0],
+		[NOTHING, Vector2(0.4, -1), false, &"", func() -> bool: return not on.call(ON.WALL)],
+		# One big pop with a spin, and sideways to a stop.
+		[Vector3(-7, 0, -66), Vector2(0, 1), true, &"", func() -> bool: return _seconds > _part_began + 1.0],
+		[NOTHING, Vector2(1, 0), false, &"", func() -> bool: return _seconds > _part_began + 0.8],
+		[NOTHING, Vector2(0, 0), false, &"", func() -> bool: return on.call(ON.STREET) and _seconds > _part_began + 0.1],
 		[NOTHING, Vector2(1, -1), false, &"", func() -> bool: return _board.motion.speed() < 0.5],
 	]
 
@@ -81,7 +83,10 @@ func step(delta: float) -> void:
 	var motion := _board.motion
 	if part[0] != NOTHING:
 		var way: Vector3 = (part[0] - walker.global_position) * Vector3(1, 0, 1)
-		stick.x = clampf(-motion.nose.signed_angle_to(way.normalized(), Vector3.UP) * 2.2, -1.0, 1.0)
+		# The nose goes ahead of where the board slides, by as much as it still has to come round.
+		var goes := motion.heading()
+		var ahead := goes.signed_angle_to(way.normalized(), Vector3.UP) * 1.5 - goes.signed_angle_to(motion.nose, Vector3.UP)
+		stick.x = clampf(-ahead * 2.0, -1.0, 1.0)
 	walker.vaulting = part[2]
 	if _began != _now:
 		_began = _now
@@ -91,7 +96,7 @@ func step(delta: float) -> void:
 		elif part[3] == &"spray":
 			_play.spray()
 	walker.walk(Basis(Vector3.UP, walker.view_yaw()) * Vector3(stick.x, 0, -stick.y), part[3] == &"burn", delta)
-	if _trace and (motion.on != _was or fmod(_seconds, 0.25) < delta):
+	if _trace and (motion.on != _was or fmod(_seconds, 1.0) < delta):
 		_was = motion.on
 		print("%5.2f  %-6s  part %2d  %4.1f m/s  %s  flow %s%s" % [_seconds, ON.keys()[motion.on], _now, motion.speed(), walker.global_position.snappedf(0.1), motion.flow.snappedf(0.1), "  wobbles" if motion.wobbling > 0.0 else ""])  #  4.25  AIR     part  2  11.2 m/s  (-1.4, 16.0, 35.1)  flow (0.3, 2.1, -11.0)
 	if part[4].call():

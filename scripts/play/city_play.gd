@@ -15,6 +15,7 @@ const NETWORK_VERSION := 4
 const MEET_M := 50.0
 const PART_M := 90.0
 const PART_AFTER_S := 8.0  ## beyond that for so long, so that flying past is one meeting and not one on every pass
+const FELL_OUT_M := 30.0  ## under everything there is
 const STEP_M := 1.0  ## walked before the others on the network hear of it
 const PLACES: Dictionary[String, String] = {"the city": "res://scenes/city.tscn", "the Decks": "res://scenes/decks.tscn"}
 
@@ -34,6 +35,7 @@ var _looks := Looks.new(traversal.moves())
 var _look := 0
 var _colour := 0
 var _told_at := Vector3.INF
+var _stood_at := Vector3.ZERO  ## the last place but one that the feet were on
 var _bounds := AABB()
 var _menu: DefaultPauseMenu
 var _here := Label.new()
@@ -99,10 +101,17 @@ func _exit_tree() -> void:
 	traversal.disable()
 
 
-## Tells the others where we are; those outside our session only after a step.
+## Tells the others where we are; those outside our session only after a step. Fetches back who fell out of the place.
 func _physics_process(_delta: float) -> void:
 	others.tell(walker, _look, traversal.state)
+	if walker.global_position.y < _bounds.position.y - FELL_OUT_M:
+		# Through a gap in what is solid: back to where the feet last were.
+		walker.velocity = Vector3.ZERO
+		traversal.stop()
+		_stand(_stood_at)
 	if walker.global_position.distance_to(_told_at) >= STEP_M:
+		if walker.grounded:
+			_stood_at = _told_at if _told_at.is_finite() else walker.global_position
 		_told_at = walker.global_position
 		nearby.move_to(_told_at)
 
