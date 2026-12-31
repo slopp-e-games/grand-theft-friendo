@@ -1,9 +1,10 @@
 extends "res://addons/edub_toolkit/sh/record_scenario.gd"
 ## Films the clinic and the gear shop: the Loft and Paint Eyes go in and the Loft is flown, the Wingpack takes its place
-## and is flown, then a look out of two tags. `film.sh` runs it.
+## and is flown, then a look out of two tags. `film.sh` runs it; `part=19` after its `--` films only from there on.
 
 const SETTLE := 24  ## frames before the first one that is kept: the mirrors and the haze build up over a few
 const Y := DecksPlan.DECK + DecksPlan.CURB
+const PAINTED: Array[Vector3] = [Vector3(-19.7, Y, 20.0), Vector3(19.7, Y, 46.0)]  ## where the two tags are sprayed from
 const TURN := 2.4  ## radians a second at most
 
 var _play: CityPlay
@@ -31,10 +32,14 @@ func is_ready(root: Node) -> bool:
 	if _waited == 0:
 		root.get_viewport().msaa_3d = Viewport.MSAA_2X
 		_play.walker.set_physics_process(false)
-		for spot: Array in [[Vector3(-19.7, Y, 14.0), Vector3.LEFT], [Vector3(19.7, Y, 46.0), Vector3.RIGHT]]:
-			_play.walker.stand_at(spot[0], 0.3)
-			_play.walker.face(spot[1])
-			_play.spray()
+	# A wall is only met once the character has stood before it for a moment.
+	for k in PAINTED.size():
+		if _waited == k * 4:
+			_put(PAINTED[k], PI * (0.5 - k))
+		elif _waited == k * 4 + 3:
+			_play.walker.walk(Vector3.ZERO, false, 1.0 / 60.0)
+			print("painted: ", _play.spray())
+	if _waited == PAINTED.size() * 4:
 		_put(Vector3(0.6, Y, -15.7), 0.0)
 	_waited += 1
 	return _waited > SETTLE
@@ -48,6 +53,7 @@ func begin() -> void:
 	var press := func(id: StringName) -> Callable: return func() -> void: _play.traversal.press(id)
 	var fit := func(id: StringName) -> Callable: return func() -> void: (_play.store.screen._rows[id] as Button).pressed.emit()
 	var focus := func(id: StringName) -> Callable: return func() -> void: (_play.store.screen._rows[id] as Button).grab_focus()
+	_now = int(KeyValueArgs.number(KeyValueArgs.parse(), &"part", 0))
 	_parts = [
 		[Callable(), north, Vector2(0, -12), 1.7],
 		[Callable(), none, Vector2(-20, -10), 0.5],
@@ -77,7 +83,7 @@ func begin() -> void:
 		[press.call(&"paint_eyes"), none, Vector2(180, -8), 0.8],
 		[Callable(), none, Vector2(125, -8), 1.4],
 		[Callable(), Vector2(-99, 0), Vector2(125, -8), 0.15],
-		[Callable(), none, Vector2(170, 4), 1.8],
+		[Callable(), none, Vector2(96, -8), 1.8],
 		[press.call(&"paint_eyes"), none, Vector2(180, -8), 1.0],
 	]
 

@@ -5,7 +5,8 @@ extends TraversalMove
 ## Owns: which tags are near enough, going from one to the next, and how far one can look around from a wall.
 
 const REACH := 90.0  ## metres from the body to a tag
-const OFF_THE_WALL := 0.15
+const OUT := 1.2  ## metres off the wall: paint on a shop front lies behind its counter
+const CLEAR := 0.15  ## and this much short of what is in the way
 const FIELD := 95.0  ## degrees; wider than the walking view, because it can't lean out
 const ASIDE_MOST := deg_to_rad(82.0)
 const UP_MOST := deg_to_rad(70.0)
@@ -128,10 +129,17 @@ func _go_on(by: int) -> void:
 func _look_out_of(which: int) -> void:
 	_at = which
 	var normal: Vector3 = tag()[2]
-	_eye.global_position = tag()[1] + normal * OFF_THE_WALL
+	_eye.global_position = tag()[1] + normal * _room_before(tag()[1], normal)
 	_from = Vector2(walker.view_yaw(), asin(walker.view_direction().y))
 	_aim()
 	EventBus.emit(PaintEyesLooked.new(which + 1, _tags.size(), walker.global_position.distance_to(tag()[1]), SprayPaint.COLOURS[tag()[3]]))
+
+
+## How far out the eye can go.
+func _room_before(place: Vector3, normal: Vector3) -> float:
+	var ray := PhysicsRayQueryParameters3D.create(place + normal * 0.03, place + normal * (OUT + CLEAR), 1, [walker.get_rid()])
+	var hit := walker.get_world_3d().direct_space_state.intersect_ray(ray)
+	return OUT if hit.is_empty() else maxf(place.distance_to(hit.position) - CLEAR, 0.05)
 
 
 ## Turns the eye by as much as the view was turned since, never into the wall.

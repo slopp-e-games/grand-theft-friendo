@@ -25,7 +25,7 @@ Everybody runs, climbs, sprays, skates and rides the hoverboard without any of i
 
 ## Paint Eyes
 
-The player's own camera goes into the paint, so the city is never drawn twice. Which tags are near is worked out once, when the key goes down. Another player's tag is as good as one's own, so paint tells on whoever sprayed it.
+The player's own camera goes to the paint, a step out from the wall, so the city is never drawn twice. Which tags are near is worked out once, when the key goes down. Another player's tag is as good as one's own, so paint tells on whoever sprayed it.
 
 ## Trying it
 
